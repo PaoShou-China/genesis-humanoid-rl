@@ -33,11 +33,11 @@
 ```bash
 # CPU开发验证：3个种子，每种奖励300次迭代、8并行环境
 # 每run为300 × 8 rollout steps × 8 envs = 19,200 transitions
-ghrl recovery_study --output outputs/recovery_v7 \
+ghrl recovery_study --output outputs/recovery \
   --iterations 300 --seeds 0 1 2
 
 # 只有全流程完成且冻结哈希复核通过后才能生成汇总
-ghrl recovery_report outputs/recovery_v7 --output reports/recovery_v7
+ghrl recovery_report outputs/recovery --output reports/recovery
 
 # 新目录内扩大训练预算；评价当前仍在CPU运行
 ghrl recovery_study --output outputs/recovery_large \

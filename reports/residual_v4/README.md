@@ -1,4 +1,4 @@
-# V4 残差RL机制验收
+# Residual control mechanism validation
 
 2026-11-26，北京时间；CPU训练与评价。实现为冻结解析基础控制器 + PPO有界关节目标修正，不是动力学残差辨识。
 

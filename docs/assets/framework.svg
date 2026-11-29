@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="920" viewBox="0 0 1440 920" role="img" aria-labelledby="title desc">
+<title id="title">Genesis Humanoid RL framework</title>
+<desc id="desc">Shared task definitions configure PPO, bounded residual control and Genesis simulation. Observations, rewards and terminations close the learning loop. Frozen cases support independent evaluation and portable MuJoCo replay.</desc>
+<defs>
+ <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6c8196"/></marker>
+ <marker id="teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#278c82"/></marker>
+ <style>text{font-family:Inter,'DejaVu Sans',Arial,sans-serif}.label{font-size:13px;font-weight:700;letter-spacing:1.7px}.heading{font-size:26px;font-weight:650;fill:#18304a}.body{font-size:18px;fill:#4c6177}.small{font-size:15px;fill:#60758b}.wire{fill:none;stroke:#6c8196;stroke-width:2.2;marker-end:url(#arrow);stroke-linejoin:round}</style>
+</defs>
+<rect x="1" y="1" width="1438" height="918" rx="24" fill="#f5f8fc" stroke="#dce5ef"/>
+<text x="50" y="54" font-size="30" font-weight="700" fill="#18304a">Genesis Humanoid RL</text>
+<text x="50" y="85" class="small">Task-driven learning, shared control and replayable physical experiments</text>
+<text x="1390" y="55" text-anchor="end" class="label" fill="#55758a">UNITREE G1 / 29 DOF</text>
+
+<rect x="50" y="115" width="1340" height="170" rx="16" fill="#fff" stroke="#dce5ef"/>
+<rect x="74" y="138" width="4" height="17" rx="2" fill="#55758a"/>
+<text x="89" y="152" class="label" fill="#55758a">EXPERIMENT DEFINITION</text>
+<text x="76" y="194" class="heading" >Task suite &amp; physical scenarios</text>
+<text x="76" y="231" class="body" >H1–H14  ·  Objectives and rewards  ·  Commands and resets  ·  Robot and actuator configuration</text>
+<text x="76" y="260" class="body" >Domain variation  ·  Training push curriculum  ·  Frozen initial states and pulse schedules</text>
+<path class="wire" d="M250 285 V310"/>
+<path class="wire" d="M720 285 V310"/>
+<path class="wire" d="M1190 285 V310"/>
+<rect x="50" y="320" width="400" height="250" rx="16" fill="#fff" stroke="#dce5ef"/>
+<rect x="74" y="343" width="4" height="17" rx="2" fill="#3975b8"/>
+<text x="89" y="357" class="label" fill="#3975b8">LEARN</text>
+<text x="76" y="399" class="heading" >PPO policy</text>
+<text x="76" y="436" class="body" >RSL-RL actor / critic</text>
+<text x="76" y="465" class="body" >Nominal or residual actions</text>
+<text x="76" y="494" class="body" >Proprioception and task inputs</text>
+<text x="76" y="523" class="body" >Checkpoints and source snapshots</text>
+<rect x="520" y="320" width="400" height="250" rx="16" fill="#fff" stroke="#dce5ef"/>
+<rect x="544" y="343" width="4" height="17" rx="2" fill="#278c82"/>
+<text x="559" y="357" class="label" fill="#278c82">CONTROL</text>
+<text x="546" y="399" class="heading" >Shared control path</text>
+<text x="546" y="436" class="body" >Fixed base + bounded RL correction</text>
+<text x="546" y="465" class="body" >Joint targets and effort limits</text>
+<text x="546" y="494" class="body" >Optional PD target projection</text>
+<text x="546" y="523" class="body" >One path for train and evaluation</text>
+<rect x="990" y="320" width="400" height="250" rx="16" fill="#fff" stroke="#dce5ef"/>
+<rect x="1014" y="343" width="4" height="17" rx="2" fill="#b17a35"/>
+<text x="1029" y="357" class="label" fill="#b17a35">SIMULATE</text>
+<text x="1016" y="399" class="heading" >Genesis + GenesisLab</text>
+<text x="1016" y="436" class="body" >Floating-base G1 and contact</text>
+<text x="1016" y="465" class="body" >Implicit / explicit sampled PD</text>
+<text x="1016" y="494" class="body" >BAM-inspired drive and friction</text>
+<text x="1016" y="523" class="body" >Actuator and observation timing</text>
+<path class="wire" d="M450 445 H510"/>
+<path class="wire" d="M920 445 H980"/>
+<path d="M1190 570 V610 H250 V580" fill="none" stroke="#278c82" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#teal)"/>
+<rect x="400" y="593" width="480" height="34" rx="17" fill="#edf6f4"/>
+<text x="640" y="616" class="body" text-anchor="middle" fill="#278c82">Observations · rewards · terminations</text>
+<path class="wire" d="M370 610 V680"/>
+<path class="wire" d="M900 570 V650 H1070 V680" stroke-dasharray="6 5"/>
+<rect x="916" y="636" width="139" height="28" rx="14" fill="#f5f8fc"/>
+<text x="985" y="655" class="small" text-anchor="middle">Export contract</text>
+<rect x="50" y="690" width="640" height="160" rx="16" fill="#fff" stroke="#dce5ef"/>
+<rect x="74" y="713" width="4" height="17" rx="2" fill="#3975b8"/>
+<text x="89" y="727" class="label" fill="#3975b8">EVALUATE</text>
+<text x="76" y="769" class="heading" >Frozen-case evaluation</text>
+<text x="76" y="806" class="body" >First full episodes · actual impulse · recovery metrics</text>
+<text x="76" y="835" class="body" >Independent training seeds · traces · configuration hashes</text>
+<rect x="750" y="690" width="640" height="160" rx="16" fill="#fff" stroke="#dce5ef"/>
+<rect x="774" y="713" width="4" height="17" rx="2" fill="#278c82"/>
+<text x="789" y="727" class="label" fill="#278c82">REPLAY</text>
+<text x="776" y="769" class="heading" >Independent MuJoCo tests</text>
+<text x="776" y="806" class="body" >Same initial states and physical force pulses</text>
+<text x="776" y="835" class="body" >Supported explicit-PD / BAM control contracts</text>
+<path class="wire" d="M690 771 H740"/>
+<text x="50" y="890" class="small" >BAM parameters require identification. Cross-engine replay does not establish hardware transfer.</text>
+</svg>

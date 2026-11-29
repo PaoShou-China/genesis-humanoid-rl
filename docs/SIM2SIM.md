@@ -57,7 +57,7 @@ MuJoCo 默认读取 GenesisLab 的固定模型缓存；可用 `--mjcf` 指定已
 
 ## 评价可比性
 
-Genesis 评价协议升级为 v3，哈希包含执行器类型、延迟、速度包络、物理周期与 decimation，防止将不同物理条件误判为配对实验。原始 episode 时间序列、失败与版本均保留。
+Genesis 评价协议的哈希包含执行器类型、延迟、速度包络、物理周期与 decimation，防止将不同物理条件误判为配对实验。原始 episode 时间序列、失败与版本均保留。
 
 当前两引擎的接触求解器、摩擦语义、几何导入与 reset RNG 不完全相同；MuJoCo 按 episode 顺序采样初始关节姿态，Genesis 按 batch 采样。相同 seed **不表示相同初始状态**。因此 MuJoCo 输出暂不送入 `ghrl compare` 的严格配对统计；只能作描述性比较。下一阶段需要冻结初始姿态/速度及指令库，再按 episode ID 重放。MuJoCo 也不是真实世界的替代真值。
 

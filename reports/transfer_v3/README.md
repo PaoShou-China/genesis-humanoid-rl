@@ -1,6 +1,6 @@
-# V3 执行器与跨引擎验收
+# Actuator and cross-engine validation
 
-2026-11-26（北京时间），CPU 环境；实际 Genesis 1.3.3 / MuJoCo 4.0.1。代码保留 V2 隐式 PD 默认值；新增机制全部为显式可选配置。
+2026-11-26（北京时间），CPU 环境；实际 Genesis 1.3.3 / MuJoCo 4.0.1。本次实验保留隐式 PD 默认值；其他机制通过显式配置启用。
 
 ## 验收结果
 

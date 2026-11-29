@@ -1,20 +1,29 @@
-# 版本路线与完成门槛
+# Research priorities and acceptance criteria
 
-V0.1必须同时通过：真实G1场景、站立成功、PPO更新与完整日志、checkpoint保存加载和恢复、独立策略评价、真实运动视频。短PPO烟测只能证明训练链可执行，不能证明已学会行走；在H2有可靠成功率前，版本保持0.1.0.dev0。
+The repository is one integrated benchmark. Progress is assessed by executable mechanisms and measured outcomes rather than numbered development stages.
 
-V0.2：质量/惯量/摩擦/执行器/时延随机化、真实外力与冲量恢复、粗糙地形和OOD。每个新增随机化独立消融。
+## Working foundation
 
-V0.3：soft penalty与shield独立实现；记录关节位置/速度/力矩违规、跌倒、滑移和干预率；没有证明则仅称经验安全改善。
+The platform provides H1–H14 task definitions, PPO training, bounded residual control, PD target projection, physical push disturbances, terrain tasks, domain randomization, actuator timing, BAM-inspired drive / friction dynamics and supported MuJoCo replay. Runs retain configurations, checkpoints and evidence.
 
-V0.4：传统控制器+有界RL残差、真实动作跟踪数据接口、学习动力学和规划。
+The strong standing PD reference is calibrated. A short three-seed recovery study did not show residual RL improving success over that reference. Task smoke checks establish execution, not learned task proficiency. See the [recovery results](../reports/recovery_v7/README.md) and [task evidence](../reports/tasks_v5/README.md).
 
-V1.0：统一任务、五seed、冻结验证/测试、相同条件配对、完整方法表和全部公开运行证据。Benchmark基础设施不作为方法创新本身。
+## Priorities
 
-## 本轮工程状态
+| Priority | Work | Acceptance evidence |
+|---|---|---|
+| Recovery capability | Diagnose action authority and recovery behavior near the strong-controller boundary | Full episodes, quiet stability, recovery times and held-out force / initial-state cases |
+| Reliable locomotion | Establish converged velocity-tracking and terrain baselines | Independent success metrics, matched budgets and multiple training seeds |
+| Model fidelity | Identify actuator parameters and calibrate contact / observation models | Measured identification data, held-out excitation and parameter uncertainty |
+| Transfer robustness | Study sensitivity to engine, timing and gain changes using frozen contracts | Replayed states / commands, independent MuJoCo tests and no test-driven retuning |
+| Broader methods | Add learning-based dynamics or full-body imitation when supporting data and baselines exist | Explicit data dependencies, executable baselines and isolated ablations |
 
-H3/H4、质量/摩擦/PD随机化、soft penalty、PD目标投影、反馈残差、五seed顺序执行器与配对视频均已实现。是否满足运动与科研验收，以reports/V2_PROGRESS.md为准。执行器时延、独立惯量随机化、MBRL和全身模仿不标为完成。
+## Experimental gates
 
+1. Verify real floating-base simulation, robot assets and the original torque limits.
+2. Establish a strong control reference before comparing learned corrections.
+3. Check training, save / load, resume and independent evaluation separately from convergence.
+4. Seal validation and test conditions; report all failures and independent seed variability.
+5. Release complete method tables and run evidence before claiming algorithmic benefit.
 
-## 无真机阶段的迁移研究
-
-按 [SIM2SIM.md](SIM2SIM.md) 执行：可靠行走基线 → 执行器/时序诊断 → 冻结初始状态与指令重放 → 跨引擎鲁棒增益区域 → 策略协同设计。已提供可选显式 PD、命令延迟、移除 actor 线速度真值的观测配置、平地控制契约和独立 MuJoCo runner。尚无真实 IMU 状态估计、SDK2 runner 或真机数据；不将代码接口标为 sim-to-real 完成。
+The current project has no hardware validation, IMU state estimator or robot SDK runner. Independent inertia randomization, calibrated hardware models and full-body imitation remain open work. Cross-engine agreement alone is not a sim-to-real certificate.

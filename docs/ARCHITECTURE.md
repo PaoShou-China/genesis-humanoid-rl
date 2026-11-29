@@ -1,18 +1,34 @@
-# 技术架构
+# Architecture
 
-V0.1 使用薄适配层，避免重复实现 GenesisLab 的机器人控制和张量环境。
+The benchmark is a thin extension of GenesisLab. It reuses the upstream robot, scene, tensor environment and PPO runner, while sharing task-specific control and evaluation code across experiments.
 
-| 层 | 实现及职责 |
-|---|---|
-| Physics | Genesis 1.3.3，刚体/重力/接触，真实CPU或GPU后端 |
-| Robot | GenesisLab G1_CFG，29关节名称映射、隐式PD、模型缓存；humanoid/robots.py负责运行时核验 |
-| Task | humanoid/environments.py配置上游工厂；H1增加静止约束奖励，H2继承速度跟踪 |
-| Algorithm | algorithms/ppo.py配置RSL-RL 5.4.1；不自行实现PPO |
-| Evaluation | evaluation/metrics.py物理量；scripts/evaluate.py首次完整episode和终止状态采样 |
-| Visualization | 原生离屏G1相机、rollout.mp4、trace.json、scripts/plot.py |
+![Framework](assets/framework.svg)
 
-环境reset返回(obs_dict, extras)，step返回(obs_dict,reward,terminated,truncated,extras)。训练包装为RSL-RL TensorDict。训练auto reset，评估manual reset，防止把reset后的状态混入终止指标。
+| Layer | Responsibility | Implementation |
+|---|---|---|
+| Experiment definition | Robot audit, task objectives, reward profiles, resets and physical conditions | `configs/`, `humanoid/config.py`, `humanoid/task_catalog.py` |
+| Environment | H1–H14 factories, commands, observations, task objectives and terminal conditions | `humanoid/environments.py`, `humanoid/task_objectives.py` |
+| Learning | RSL-RL PPO and the TensorDict environment interface | `algorithms/ppo.py`, `scripts/train.py` |
+| Control composition | Base target, bounded learned correction, optional target projection and diagnostics | `humanoid/control.py`, `humanoid/runtime.py` |
+| Dynamics | Genesis rigid-body simulation; implicit / explicit PD; BAM-inspired electrical and friction models | `humanoid/actuators.py`, `humanoid/bam.py`, `humanoid/transfer.py` |
+| Independent evaluation | First full episodes, terminal-state metrics, frozen state / pulse replay and seed-level aggregation | `evaluation/`, `scripts/evaluate.py`, `scripts/recovery_study.py` |
+| Portable replay | Supported observation and control contracts; explicit actuation in MuJoCo | `humanoid/deployment.py`, `scripts/export.py`, `scripts/sim2sim.py` |
+| Evidence | Configurations, checkpoints, source snapshots, hashes, trajectories and real simulation videos | `humanoid/provenance.py`, `visualization/`, `scripts/plot.py` |
 
-机器人配置YAML是审计清单；实际执行器参数导入固定SHA的G1_CFG，避免两份PD参数漂移。运行时导出的robot.json是加载后的真实顺序。资产XML校验和、关节限位和惯量保存在configs/robots/g1_29dof.yaml。
+## Runtime boundaries
 
-当前控制接口是关节位置残差+隐式PD。速度/力矩控制由上游实体支持但本项目没有独立任务验收，不能标为已支持。H3/H4、DR、反馈残差和PD目标shield现已实现并完成真实物理烟测，详见EXTENSIONS.md。MBRL与H5跟踪策略仍未实现。
+Environment reset returns `(observations, extras)`; step returns `(observations, reward, terminated, truncated, extras)`. Training uses automatic resets. Evaluation uses manual resets so terminal states are measured before an environment is reset; later episodes cannot contribute to a slot's assigned first episode.
+
+The runtime wraps the public physics-step boundary to reapply external torso forces at every physics step. Actuator transport delay advances on the physics clock, while proprioceptive delay advances on the policy clock. Partial resets isolate the affected environment's histories.
+
+## Control and deployment
+
+Policies parameterize joint-position targets. In residual mode, a fixed controller supplies the base target and the actor supplies a bounded correction in radians. Explicit sampled PD and BAM-inspired modes convert the composed target to limited motor effort; implicit PD delegates its integration to Genesis.
+
+The portable adapter shares action composition and actuator equations with the Genesis path. It is a supported-contract adapter, not a universal simulator replacement. Goal-conditioned observations, sensor-history buffers and other unsupported contracts are rejected explicitly at export or replay.
+
+## Provenance
+
+The robot YAML is an audit record. The pinned GenesisLab asset defines the actual morphology and joint mapping; runs save the loaded mapping and asset hashes. Physical protocols are distinct from method choices, allowing residual on/off comparisons under the same physical conditions. Frozen recovery banks store initial joint and root states and pulse schedules explicitly.
+
+A shared schema does not make contact solvers identical. BAM parameters require identification, and portable observations do not replace a hardware state estimator. See [modeling](FIDELITY_AND_REWARDS.md) and [cross-engine evaluation](SIM2SIM.md) for the boundaries.

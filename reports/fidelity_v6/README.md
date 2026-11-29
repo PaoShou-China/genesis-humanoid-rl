@@ -1,4 +1,4 @@
-# V6 模型机制与精简奖励验收
+# Actuator modeling and reward validation
 
 2026-11-29，北京时间；真实CPU Genesis/MuJoCo，不使用假动力学回退。全量测试90 passed，ruff lint/format通过。
 

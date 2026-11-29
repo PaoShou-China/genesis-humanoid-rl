@@ -1,4 +1,4 @@
-# V5 人形任务环境验收
+# Task environment execution evidence
 
 全量pytest为77 passed，ruff lint/format通过。
 

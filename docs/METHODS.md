@@ -1,18 +1,29 @@
-# 方法
+# Methods
 
-V0.1仅实现RSL-RL PPO。Actor/Critic为独立MLP，默认512/256/128，rollout24步，5个epoch、4个minibatch，gamma0.99、lambda0.95、clip0.2、lr1e-3、entropy0.005。完整解析配置保存在每个run的runner.json。
+Task definitions and physical test conditions are independent of the learning method. Every run stores its resolved configuration; the benchmark exposes one shared control path for training and evaluation.
 
-动作q_target=q_default+0.5*clip(a,-1,1)，由GenesisLab执行器应用PD和effort limit。此残差是对默认姿态的参数化，**不等于**已经实现基于传统运动控制器的Residual RL。
+## PPO
 
-ppo_smoke.yaml使用64/64网络、8步rollout和2个iteration，仅验证更新/序列化闭环，不是收敛实验，不能与完整训练混用为性能结论。
+RSL-RL implements PPO with separate actor and critic MLPs. The nominal configuration uses 512/256/128 hidden layers, 24-step rollouts, 5 learning epochs, 4 minibatches, gamma 0.99, lambda 0.95, clipping 0.2, learning rate 1e-3 and entropy coefficient 0.005. The resolved `runner.json` is authoritative for each run.
 
-V0.2：Nominal PPO vs PPO+DR，在同分布和预先封存的OOD分布评价；V0.3：奖励soft penalty与动作shield分开对照，独立报告约束违规；V0.4：Residual RL、MBRL、模仿。当前不宣称任何形式化安全保证。
+The nominal action specifies a joint-position offset around the default pose. This parameterization alone does not constitute residual learning around an independently designed controller.
 
-## 当前扩展
+`ppo_smoke.yaml` uses smaller networks and a short training budget to check updates and serialization. Smoke runs are not evidence of policy convergence.
 
-已接入PPO+DR、soft joint-limit penalty、PD目标shield、踝关节反馈位置目标与RL残差；见 [EXTENSIONS.md](EXTENSIONS.md)。它们具备真实可执行路径，但没有据接口烟测宣称算法优越性。默认站姿PD控制器已进行固定增益扫描，所有effort limit保持不变。
+## Control priors
 
+- **Calibrated PD:** fixed stiffness and damping scales with original effort limits. H1/H3 use the calibrated standing reference by default.
+- **Residual RL:** a fixed controller supplies the base target; PPO learns a bounded position correction with zero deterministic initial output and small exploration. See [Residual RL](RESIDUAL_RL.md).
+- **Simple recovery controls:** fixed gains, tilt-dependent gain schedules, constant position offsets and five-feature linear feedback provide interpretable study controls. Fits from a policy's validation outputs test compressibility, not independent classical optimality.
 
-## 显式残差RL机制
+## Randomization and constraints
 
-新的冻结基准、有界rad修正、零均值初始化、正则与消融流程见 [RESIDUAL_RL.md](RESIDUAL_RL.md)。旧 controller.residual_scale 配置保留原语义；新 residual 字段不允许与旧缩放混用。
+PPO with domain randomization varies friction, torso mass and PD gains. Soft joint-limit penalties and PD target projection are separate method choices. Projection records interventions and infeasible target / torque-proxy intersections; it does not establish a formal safety guarantee.
+
+Actuator dynamics, sensor timing and physical protocols are specified separately. See [extensions](EXTENSIONS.md) and [modeling / rewards](FIDELITY_AND_REWARDS.md).
+
+## Evaluation
+
+Disable the learned correction to compare residual and base control under matched physical conditions. Aggregate uncertainty over independent training seeds. Select rewards and simple controls using validation cases, then freeze them before testing. The [recovery study](RECOVERY_STUDY.md) follows this process and retains negative results.
+
+Model-based RL and full-body imitation policies remain research work; the motion-tracking task interface does not imply a trained imitation policy.
