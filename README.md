@@ -2,7 +2,7 @@
 
 Unitree G1 的强化学习与控制实验平台：**Genesis · GenesisLab · RSL-RL PPO**。
 
-当前是可运行的开发版。H1/H3默认采用已验证的固定PD标定（刚度×16、阻尼×4，力矩上限不变）；历史低增益配置仍可显式加载。训练、推扰、地形、随机化、动作处理和独立评价共用一条控制链；运动能力以真实完整 episode 验收，接口通过不代表策略收敛。模型与奖励验收见 [V6 报告](reports/fidelity_v6/README.md)，任务集验收见 [V5 报告](reports/tasks_v5/README.md)，残差RL结果见 [V4 验收](reports/residual_v4/README.md)，跨引擎接口见 [V3 验收](reports/transfer_v3/README.md)，站立标定见 [V2 实测](reports/V2_PROGRESS.md)，历史失败保留在 [初版验收](reports/ACCEPTANCE.md)。
+当前是可运行的开发版。H1/H3默认采用已验证的固定PD标定（刚度×16、阻尼×4，力矩上限不变）；历史低增益配置仍可显式加载。训练、推扰、地形、随机化、动作处理和独立评价共用一条控制链；运动能力以真实完整 episode 验收，接口通过不代表策略收敛。按序抗扰实验见 [V7 报告](reports/recovery_v7/README.md)，复现实验见 [按序改进协议](docs/RECOVERY_STUDY.md)。模型与奖励验收见 [V6 报告](reports/fidelity_v6/README.md)，任务集验收见 [V5 报告](reports/tasks_v5/README.md)，残差RL结果见 [V4 验收](reports/residual_v4/README.md)，跨引擎接口见 [V3 验收](reports/transfer_v3/README.md)，站立标定见 [V2 实测](reports/V2_PROGRESS.md)，历史失败保留在 [初版验收](reports/ACCEPTANCE.md)。
 
 ## 快速运行
 
@@ -49,7 +49,7 @@ ghrl train --task H2 --num-envs 2 --device cpu \
 | 历史 Residual feedback | `configs/tasks/h1_residual.yaml`；旧低增益踝反馈配置，保留复现 |
 | 校准 PD 参考 | `h1_stable_pd.yaml` / `h1_stiff_pd.yaml`；不提高力矩上限 |
 
-Shield 约束的是关节目标和名义 PD 力矩代理，不保证不跌倒，也不构成形式化安全证明。新增可选显式 PD、物理步命令延迟、96维本体观测与 MuJoCo 独立评价入口，见 [跨引擎迁移](docs/SIM2SIM.md)。真实执行器辨识、传感时延、独立惯量随机化、MBRL和完整全身运动模仿尚未实现。
+Shield 约束的是关节目标和名义 PD 力矩代理，不保证不跌倒，也不构成形式化安全证明。新增可选显式 PD、物理步命令延迟、96维本体观测与 MuJoCo 独立评价入口，见 [跨引擎迁移](docs/SIM2SIM.md)。真实执行器辨识、完整状态估计、独立惯量随机化、MBRL和完整全身运动模仿尚未实现。
 
 训练入口支持 `--method ppo` / `--method residual`，目标任务、物理条件与评价协议独立于方法。
 

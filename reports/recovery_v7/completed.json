@@ -1,0 +1,11 @@
+{
+  "all_stages_completed": true,
+  "frozen_artifacts_verified": true,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "development_budget": true,
+  "hardware_validated": false
+}

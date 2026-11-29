@@ -57,6 +57,12 @@ def main():
     )
     source.add_argument("--task-config", type=Path, help="Zero-residual PD reference")
     parser.add_argument("--mjcf", type=Path)
+    parser.add_argument(
+        "--case-bank", type=Path, help="Frozen H3 initial states and physical pulse schedule"
+    )
+    parser.add_argument(
+        "--study-baseline", type=Path, help="Validation-frozen simple-controller descriptor"
+    )
     parser.add_argument("--disable-residual", action="store_true")
     parser.add_argument("--episodes", type=int, default=8)
     parser.add_argument("--seed", type=int, default=1200)
@@ -91,6 +97,19 @@ def main():
         if "residual" not in contract["task"]:
             parser.error("--disable-residual requires a residual control contract")
         contract["task"]["residual"] = dict(contract["task"]["residual"], enabled=False)
+    bank = json.loads(args.case_bank.read_text()) if args.case_bank else None
+    baseline = json.loads(args.study_baseline.read_text()) if args.study_baseline else {}
+    if bank is not None:
+        from evaluation.recovery import validate_bank
+
+        validate_bank(bank)
+        if contract["task"]["task"] != "H3" or bank.get("task") != "H3":
+            parser.error("Frozen push banks are H3-only")
+        args.episodes = len(bank["cases"])
+        contract["task"]["episode_length_s"] = bank["horizon_s"]
+        contract["task"].pop("push_distribution", None)
+        if abs(contract["control_dt_s"] - bank["control_dt_s"]) > 1e-9:
+            parser.error("Case-bank control period differs")
     controller = PortableController(contract)
     spec, values = contract["task"], controller.values
     if spec.get("actuator", {}).get("mode", "implicit") not in ("explicit_pd", "bam"):
@@ -129,6 +148,16 @@ def main():
                 data.qpos[:7] = [0, 0, 0.76, 1, 0, 0, 0]
                 reset_range = spec.get("reset_joint_range", [-0.1, 0.1])
                 data.qpos[qids] = values["home_rad"][0].numpy() + rng.uniform(*reset_range, 29)
+                case = bank["cases"][episode] if bank else None
+                if case is not None:
+                    data.qpos[:7] = case["root_state"][:7]
+                    data.qvel[:6] = case["root_state"][7:13]
+                    data.qpos[qids], data.qvel[vids] = case["q"], case["dq"]
+                pulse = (
+                    {k: case[k] for k in ("start_s", "duration_s", "force_n")}
+                    if case
+                    else spec.get("push")
+                )
                 mujoco.mj_forward(model, data)
                 delay = CommandDelay(
                     values["home_rad"], tuple(actuator_spec.get("delay_steps", [0, 0]))
@@ -184,6 +213,32 @@ def main():
                     if obs.shape[-1] != contract["observation_dim"]:
                         raise ValueError("Adapter observation does not match exported actor")
                     raw = policy(obs).clamp(-spec["action_clip"], spec["action_clip"])
+                    if baseline.get("constant_rad") is not None:
+                        raw = (
+                            torch.tensor([baseline["constant_rad"]])
+                            / spec["residual"]["max_position_rad"]
+                        )
+                    if baseline.get("linear_rad") is not None:
+                        x = torch.cat(
+                            [
+                                torch.ones(1, 1),
+                                sensed["gravity"][:, :2],
+                                sensed["angular_velocity"][:, :2],
+                            ],
+                            -1,
+                        )
+                        raw = (
+                            x
+                            @ torch.tensor(baseline["linear_rad"])
+                            / spec["residual"]["max_position_rad"]
+                        )
+                    raw = raw.clamp(-1, 1)
+                    kp, kd = values["kp"], values["kd"]
+                    if baseline.get("gain_schedule"):
+                        law = baseline["gain_schedule"]
+                        tilt = float(torch.acos((-sensed["gravity"][0, 2]).clamp(-1, 1)))
+                        ratio = law["boost"] if tilt > law["threshold_rad"] else 1.0
+                        kp, kd = kp * ratio, kd * ratio**0.5
                     projection = controller.process(raw, sensed)
                     last = projection.action
                     target = values["home_rad"] + spec["action_scale"] * last
@@ -193,8 +248,8 @@ def main():
                             delay(target),
                             now["q"],
                             now["dq"],
-                            values["kp"],
-                            values["kd"],
+                            kp,
+                            kd,
                             values["effort_limit_nm"],
                             no_load_speed=actuator_spec.get("no_load_speed_rad_s"),
                         )
@@ -211,10 +266,11 @@ def main():
                         data.qfrc_applied[:] = 0
                         data.qfrc_applied[vids] = torque[0].numpy()
                         data.xfrc_applied[:] = 0
-                        push = spec.get("push")
-                        if (
-                            push
-                            and push["start_s"] <= data.time < push["start_s"] + push["duration_s"]
+                        push = pulse
+                        if push and round(
+                            push["start_s"] / dt
+                        ) <= step * decimation + substep < round(
+                            (push["start_s"] + push["duration_s"]) / dt
                         ):
                             data.xfrc_applied[torso, :3] = push["force_n"]
                             exposed = True
@@ -232,9 +288,7 @@ def main():
                     yaw = float(abs(after["angular_velocity"][0, 2] - command[0, 2]))
                     peak_tilt, peak_distance = max(peak_tilt, tilt), max(peak_distance, distance)
                     error_sum, yaw_sum = error_sum + error, yaw_sum + yaw
-                    push_end = sum(
-                        spec.get("push", {}).get(k, 0) for k in ("start_s", "duration_s")
-                    )
+                    push_end = sum((pulse or {}).get(k, 0) for k in ("start_s", "duration_s"))
                     recovery_hold = (
                         recovery_hold + period
                         if exposed and data.time >= push_end and tilt <= 0.35 and error <= 0.2
@@ -261,7 +315,7 @@ def main():
                 if spec["task"] in ("H1", "H3"):
                     passed &= peak_tilt <= limits["max_tilt_rad"]
                     passed &= peak_distance <= limits["max_root_displacement_m"]
-                    if spec["task"] == "H3":
+                    if spec["task"] == "H3" and not (case and case["force_magnitude_n"] == 0):
                         passed &= exposed and recovery_time is not None
                 else:
                     passed &= error_sum / count <= limits["max_mean_linear_error_m_s"]
@@ -269,6 +323,7 @@ def main():
                 rows.append(
                     {
                         "episode": episode,
+                        "force_n": case["force_magnitude_n"] if case else None,
                         "success": int(passed),
                         "terminated": int(terminated),
                         "duration_s": float(data.time),
@@ -293,6 +348,9 @@ def main():
                 "engine_version": mujoco.__version__,
                 "seed": args.seed,
                 "contract": contract,
+                "bank_sha256": fingerprint(bank) if bank else None,
+                "study_baseline": baseline,
+                "case_bank_replayed": bool(bank),
                 "contract_sha256": fingerprint(contract),
                 "mjcf_sha256": sha256(path),
                 "source_snapshot_sha256": source_hash,
@@ -300,7 +358,11 @@ def main():
                 "no_hardware_transfer_claim": True,
                 "limitations": [
                     "Contact solvers and defaults differ from Genesis",
-                    "Sequential per-episode resets; not paired Genesis RNG states",
+                    (
+                        "Frozen q/dq/root/pulse replayed; contact/numerical semantics differ"
+                        if bank
+                        else "Sequential per-episode resets; not paired Genesis RNG states"
+                    ),
                     "No physical randomization or sensor latency model",
                 ],
             },
@@ -311,6 +373,12 @@ def main():
             "mean_duration_s": sum(r["duration_s"] for r in rows) / len(rows),
             "hardware_validated": False,
         }
+        if bank:
+            pushed = [row for row in rows if row["force_n"] > 0]
+            quiet = [row for row in rows if row["force_n"] == 0]
+            summary["success_rate"] = sum(row["success"] for row in pushed) / len(pushed)
+            summary["quiet_success_rate"] = sum(row["success"] for row in quiet) / len(quiet)
+            summary["bank_sha256"] = fingerprint(bank)
         write_json(args.output / "summary.json", summary)
         write_json(args.output / "status.json", {"evaluation_completed": True})
         print(json.dumps(summary, indent=2))

@@ -14,6 +14,7 @@ def protocol_key(manifest, summary):
             manifest["protocol_sha256"],
             manifest["command_plan_sha256"],
             manifest.get("goal_plan_sha256"),
+            manifest.get("push_plan_sha256"),
         ]
     return [
         manifest["task"],

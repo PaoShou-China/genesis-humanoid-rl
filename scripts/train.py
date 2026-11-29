@@ -95,7 +95,7 @@ def main() -> None:
             runner.load(str(args.resume), map_location=str(env.device))
         runner.learn(
             num_learning_iterations=cfg["max_iterations"],
-            init_at_random_ep_len=not bool(spec.get("objective")),
+            init_at_random_ep_len=not (bool(spec.get("objective")) or spec["task"] == "H3"),
         )
         # Always save an explicit final checkpoint, including optimizer state.
         runner.save(str(out / "model_final.pt"))

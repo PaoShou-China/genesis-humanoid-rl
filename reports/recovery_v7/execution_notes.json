@@ -1,0 +1,22 @@
+{
+  "coordinator_instrumentation": "During execution, input validation, state-write assertions, progress output, actor hashing, resume guards and an additional successful-episode energy field were added. Control/dynamics, banks, training budget and selection rules stayed fixed.",
+  "source_snapshots": "Snapshots preserve the filesystem at each invocation, including early and later versions; they do not claim every live Python module was reloaded.",
+  "final_evaluator_replay": {
+    "bank": "validation",
+    "original_case_ids": [
+      0,
+      8
+    ],
+    "fields_exactly_equal": [
+      "success",
+      "actual_impulse_ns",
+      "max_tilt_rad",
+      "max_displacement_m",
+      "recovery_s",
+      "energy_j"
+    ],
+    "output": "recovery_v7_code_smoke"
+  },
+  "final_evaluator_sha256": "b891269352667a9a0bcbc09371feaad71a43a1adfe4563f4b8cfcd5b63a065e9",
+  "test_file_hashes_verified": true
+}

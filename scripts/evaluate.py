@@ -83,12 +83,15 @@ def main() -> None:
             "reset_joint_range",
             "randomization",
             "push",
+            "push_distribution",
             "terrain",
             "actuator",
             "timing",
         }
         if set(overrides) - allowed:
             parser.error("Evaluation overrides may change physical conditions only")
+        if "push" in overrides and "push_distribution" not in overrides:
+            spec.pop("push_distribution", None)
         spec.update(overrides)
     validate_task(spec, args.task)
     video_start = args.video_start_s
@@ -99,7 +102,7 @@ def main() -> None:
     args.output.mkdir(parents=True, exist_ok=False)
     source_sha = archive_source(args.output)
     env = None
-    episodes, trace, plans, goals = [], [], [], []
+    episodes, trace, plans, goals, push_plans = [], [], [], [], []
     writer = None
     video_frames_written = 0
     training_seed = None
@@ -142,6 +145,9 @@ def main() -> None:
                     goals.append(
                         {"seed": args.seed + batch, "goals": env.task_objective.goal.cpu().tolist()}
                     )
+                plan = getattr(env, "push_plan", None)
+                if plan is not None:
+                    push_plans.append({k: v.cpu().tolist() for k, v in plan.items()})
                 active = torch.arange(env.num_envs, device=env.device) < count
                 initial = measure(env, env.command_manager.get_command("base_velocity"))
                 initial_com = torch.stack([initial["com_x_m"], initial["com_y_m"]], -1)
@@ -184,8 +190,13 @@ def main() -> None:
                     steps += active
                     returns += reward * active
                     exposed |= (metrics["external_force_n"] > 0) & active
-                    push_end = sum(
-                        spec.get("push", {}).get(k, 0) for k in ("start_s", "duration_s")
+                    push_end = (
+                        (plan["start_step"] + plan["duration_steps"]) * env.step_dt
+                        if plan is not None
+                        else torch.full_like(
+                            steps,
+                            sum(spec.get("push", {}).get(k, 0) for k in ("start_s", "duration_s")),
+                        )
                     )
                     stable = (metrics["tilt_rad"] <= 0.35) & (metrics["linear_error_m_s"] <= 0.2)
                     settled = torch.where(
@@ -195,7 +206,7 @@ def main() -> None:
                     )
                     now_recovered = (settled * env.step_dt >= 0.5) & (recovered_at < 0)
                     recovered_at[now_recovered] = (
-                        steps[now_recovered] * env.step_dt - push_end - 0.5
+                        steps[now_recovered] * env.step_dt - push_end[now_recovered] - 0.5
                     )
                     if batch == 0 and active[0]:
                         row = {key: float(value[0]) for key, value in metrics.items()}
@@ -303,6 +314,7 @@ def main() -> None:
         write_json(args.output / "summary.json", summarize(episodes))
         write_json(args.output / "commands.json", plans)
         write_json(args.output / "goals.json", goals)
+        write_json(args.output / "push_plans.json", push_plans)
         protocol = physical_protocol(
             spec, seed=args.seed, num_envs=env.num_envs, episodes=args.episodes
         )
@@ -322,6 +334,7 @@ def main() -> None:
                 "protocol_sha256": fingerprint(protocol),
                 "command_plan_sha256": fingerprint(plans),
                 "goal_plan_sha256": fingerprint(goals),
+                "push_plan_sha256": fingerprint(push_plans),
                 "checkpoint_sha256": sha256(args.checkpoint) if args.checkpoint else None,
                 "checkpoint": str(args.checkpoint) if args.checkpoint else None,
                 "note": "First full episode per assigned slot; terminal states sampled before reset.",

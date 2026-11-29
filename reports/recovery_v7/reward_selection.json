@@ -1,0 +1,29 @@
+{
+  "scores": [
+    {
+      "variant": "target",
+      "mean_success_rate": 0.625,
+      "quiet_success_rate": 1.0,
+      "n_costs": 0
+    },
+    {
+      "variant": "effort",
+      "mean_success_rate": 0.6041666666666666,
+      "quiet_success_rate": 1.0,
+      "n_costs": 1
+    },
+    {
+      "variant": "full",
+      "mean_success_rate": 0.625,
+      "quiet_success_rate": 1.0,
+      "n_costs": 2
+    }
+  ],
+  "selected": {
+    "variant": "target",
+    "mean_success_rate": 0.625,
+    "quiet_success_rate": 1.0,
+    "n_costs": 0
+  },
+  "test_used": false
+}

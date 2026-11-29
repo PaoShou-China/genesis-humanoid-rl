@@ -48,6 +48,7 @@ def validate_task(cfg: dict[str, Any], task: str | None = None) -> dict[str, Any
         "controller",
         "shield",
         "push",
+        "push_distribution",
         "terrain",
         "reward_profile",
         "pd_gains",
@@ -293,4 +294,38 @@ def validate_task(cfg: dict[str, Any], task: str | None = None) -> dict[str, Any
             math.isfinite(x) for x in [push["start_s"], push["duration_s"], *push["force_n"]]
         ):
             raise ValueError("Non-finite push specification")
+    distribution = cfg.get("push_distribution")
+    if distribution is not None:
+        if task != "H3" or set(distribution) != {
+            "start_range_s",
+            "duration_s",
+            "force_range_n",
+            "curriculum_steps",
+        }:
+            raise ValueError(
+                "H3 push distribution requires timing, force range and curriculum steps"
+            )
+        for name in ("start_range_s", "force_range_n"):
+            pair = distribution[name]
+            if (
+                len(pair) != 2
+                or not all(math.isfinite(v) and v >= 0 for v in pair)
+                or pair[0] > pair[1]
+            ):
+                raise ValueError("Invalid push distribution range")
+        period = timing.get("control_dt_s", 0.02)
+        duration = distribution["duration_s"]
+        if (
+            not math.isfinite(duration)
+            or duration <= 0
+            or not math.isclose(duration / period, round(duration / period), abs_tol=1e-6)
+        ):
+            raise ValueError("Push duration must align with the control period")
+        if distribution["start_range_s"][1] + duration + 0.5 > cfg["episode_length_s"]:
+            raise ValueError("Push distribution leaves no recovery window")
+        if (
+            type(distribution["curriculum_steps"]) is not int
+            or distribution["curriculum_steps"] < 0
+        ):
+            raise ValueError("Curriculum steps must be a nonnegative integer")
     return cfg

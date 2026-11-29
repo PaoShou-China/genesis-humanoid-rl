@@ -1,0 +1,16 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "iterations": 300,
+  "transitions_per_run": 19200,
+  "training_force_range_n": [
+    30.0,
+    120.0
+  ],
+  "selection": "Validation success, then quiet success, then fewer costs; test read only after freeze",
+  "motion": "Initial q/dq/root and force pulses are replayed, not just seed matched",
+  "hardware_validated": false
+}

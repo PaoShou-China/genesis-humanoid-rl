@@ -21,6 +21,8 @@ COMMANDS = {
         "transfer_summary",
         "task_smoke",
         "fidelity_audit",
+        "recovery_study",
+        "recovery_report",
     )
 }
 COMMANDS.update(

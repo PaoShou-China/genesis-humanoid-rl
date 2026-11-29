@@ -56,6 +56,10 @@ class BenchmarkEnv(ManagerBasedRLEnv):
         super()._reset_idx(env_ids)
         if hasattr(self, "bam_supply"):
             self.bam_supply.reset(env_ids)
+        if self.benchmark_spec.get("push_distribution"):
+            from humanoid.disturbances import sample_push_plan
+
+            sample_push_plan(self, env_ids)
         if hasattr(self, "task_objective"):
             self.task_objective.reset(env_ids)
         if hasattr(self, "previous_residual"):

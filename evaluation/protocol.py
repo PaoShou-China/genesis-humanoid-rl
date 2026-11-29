@@ -25,7 +25,7 @@ def physical_protocol(spec, *, seed, num_envs, episodes):
         )
         bam = {"parameter_sha256": digest, "calibration": profile["calibration"]}
     return {
-        "version": 5,
+        "version": 6,
         "task": spec["task"],
         "robot": spec["robot"],
         "episode_length_s": spec["episode_length_s"],
@@ -35,6 +35,7 @@ def physical_protocol(spec, *, seed, num_envs, episodes):
         "randomization": spec.get("randomization", {}),
         "pd_gains": spec.get("pd_gains", {}),
         "push": spec.get("push"),
+        "push_distribution": spec.get("push_distribution"),
         "objective": objective,
         "bam": bam,
         "contact": spec.get("contact", {}),
