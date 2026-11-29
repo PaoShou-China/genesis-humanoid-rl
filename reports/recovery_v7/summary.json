@@ -1,0 +1,168 @@
+{
+  "status": "experiments_completed_source_and_weights_delivery_interrupted",
+  "reason": "Execution environment became unavailable during source-tree publication, before commit/ref update and before run archive upload could be confirmed.",
+  "design": {
+    "task": "H3",
+    "training_seeds": [
+      0,
+      1,
+      2
+    ],
+    "reward_variants": [
+      "target",
+      "effort",
+      "full"
+    ],
+    "training_runs": 9,
+    "iterations_per_run": 300,
+    "rollout_steps": 8,
+    "cpu_environments": 8,
+    "transitions_per_run": 19200,
+    "validation_pushed_cases": 16,
+    "validation_quiet_cases": 8,
+    "test_pushed_cases": 16,
+    "test_quiet_cases": 8,
+    "convergence_claim": false,
+    "hardware_validated": false
+  },
+  "pd_calibration": {
+    "pulse_duration_s": 0.12,
+    "force_n": [
+      30,
+      60,
+      120,
+      240
+    ],
+    "success_counts": [
+      4,
+      4,
+      2,
+      0
+    ],
+    "cases_per_force": 4,
+    "quiet_success_count": 4,
+    "quiet_cases": 4,
+    "training_force_range_after_curriculum_n": [
+      30,
+      120
+    ]
+  },
+  "reward_ablation": {
+    "target": {
+      "seed_rates": [
+        0.625,
+        0.625,
+        0.625
+      ],
+      "mean": 0.625
+    },
+    "effort": {
+      "seed_rates": [
+        0.5625,
+        0.625,
+        0.625
+      ],
+      "mean": 0.6041666666666666,
+      "sample_std": 0.03608439182435161
+    },
+    "full": {
+      "seed_rates": [
+        0.625,
+        0.625,
+        0.625
+      ],
+      "mean": 0.625
+    },
+    "selected": "target",
+    "selection_used_test": false
+  },
+  "model_sensitivity_first_full_seed": {
+    "implicit": {
+      "base": 0.625,
+      "residual": 0.625
+    },
+    "delay_limit": {
+      "base": 0.625,
+      "residual": 0.625
+    },
+    "bam_illustrative": {
+      "base": 0.625,
+      "residual": 0.625
+    },
+    "identified_actuator_parameters": false
+  },
+  "mechanism": {
+    "static_gain8": {
+      "push": 0.375,
+      "quiet": 1
+    },
+    "static_gain16": {
+      "push": 0.625,
+      "quiet": 1
+    },
+    "static_gain32": {
+      "push": 0.5625,
+      "quiet": 0.875
+    },
+    "gain_schedule_1_25": {
+      "push": 0.625,
+      "quiet": 1
+    },
+    "gain_schedule_1_5": {
+      "push": 0.625,
+      "quiet": 1
+    },
+    "constant": {
+      "push": 0.625,
+      "quiet": 1
+    },
+    "linear": {
+      "push": 0.625,
+      "quiet": 1
+    },
+    "selected_simple": "constant",
+    "first_target_seed_constant_squared_position_amplitude_fraction": 0.862056314945221
+  },
+  "frozen_test": {
+    "Genesis": {
+      "original_pd": 0.5625,
+      "selected_constant": 0.5,
+      "residual_seed_rates": [
+        0.5,
+        0.5625,
+        0.5625
+      ],
+      "residual_mean": 0.5416666666666666,
+      "residual_sample_std": 0.03608439182435161,
+      "quiet_success": 1
+    },
+    "MuJoCo": {
+      "original_pd": 0.5,
+      "selected_constant": 0.5,
+      "residual_seed_rates": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "residual_mean": 0.5,
+      "residual_sample_std": 0,
+      "quiet_success": 1
+    },
+    "frozen_hashes_verified_before_environment_loss": true
+  },
+  "checks": {
+    "pytest_passed": 97,
+    "ruff_check_passed": true,
+    "ruff_format_passed": true,
+    "evaluation_runs_audited": 34,
+    "max_full_pulse_error_ns": 0.000001144409180753314
+  },
+  "limitations": [
+    "CPU development budget, no convergence claim",
+    "Finite case bank; training-seed variability is distinct from episode variability",
+    "BAM parameters illustrative and unidentified",
+    "Test diagonal directions are within training direction support",
+    "Failed-episode energy is duration-confounded",
+    "Source changes and weights were not confirmed published; raw evidence remains dependent on original workspace recovery"
+  ]
+}
