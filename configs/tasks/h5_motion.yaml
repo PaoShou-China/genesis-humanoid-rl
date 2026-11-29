@@ -13,10 +13,7 @@ commands:
   ang_vel_z:
   - 0.0
   - 0.0
-rewards:
-  task_objective: 5.0
-  flat_orientation: -0.5
-  action_rate: -0.005
+rewards: {}
 success:
   tolerance: 0.2
   hold_s: 0.5
@@ -34,3 +31,4 @@ objective:
   type: motion
   motion_file: data/motions/g1_reference.npz
   reward_width: 0.3
+reward_profile: minimal

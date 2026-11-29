@@ -75,6 +75,16 @@ def measure(env, commands: torch.Tensor) -> dict[str, torch.Tensor]:
         "external_force_n": push.norm(dim=-1) if push is not None else zeros,
     }
 
+    bam = [a for a in robot.actuators if hasattr(a, "drive")]
+    if bam:
+        result["electrical_input_power_w"] = sum(
+            a.drive.electrical_power.clamp(min=0).sum(-1) for a in bam
+        )
+        result["copper_loss_w"] = sum(a.drive.copper_loss.sum(-1) for a in bam)
+        result["supply_voltage_v"] = env.bam_supply.voltage[:, 0]
+        result["motor_current_peak_a"] = torch.cat([a.drive.current.abs() for a in bam], -1).amax(
+            -1
+        )
     if hasattr(env, "task_objective"):
         from humanoid.task_objectives import objective_metrics
 

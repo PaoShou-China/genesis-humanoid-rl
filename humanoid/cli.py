@@ -20,6 +20,7 @@ COMMANDS = {
         "transfer_plan",
         "transfer_summary",
         "task_smoke",
+        "fidelity_audit",
     )
 }
 COMMANDS.update(

@@ -13,10 +13,7 @@ commands:
   ang_vel_z:
   - 0.0
   - 0.0
-rewards:
-  task_objective: 5.0
-  flat_orientation: -0.5
-  action_rate: -0.005
+rewards: {}
 success:
   tolerance: 0.08
   hold_s: 0.5
@@ -35,3 +32,4 @@ objective:
   apex_height_m: 1.0
   minimum_flight_height_m: 0.84
   reward_width: 0.2
+reward_profile: minimal

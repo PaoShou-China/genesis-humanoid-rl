@@ -2,7 +2,7 @@
 
 Unitree G1 的强化学习与控制实验平台：**Genesis · GenesisLab · RSL-RL PPO**。
 
-当前是可运行的开发版。H1/H3默认采用已验证的固定PD标定（刚度×16、阻尼×4，力矩上限不变）；历史低增益配置仍可显式加载。训练、推扰、地形、随机化、动作处理和独立评价共用一条控制链；运动能力以真实完整 episode 验收，接口通过不代表策略收敛。任务集验收见 [V5 报告](reports/tasks_v5/README.md)，残差RL结果见 [V4 验收](reports/residual_v4/README.md)，跨引擎接口见 [V3 验收](reports/transfer_v3/README.md)，站立标定见 [V2 实测](reports/V2_PROGRESS.md)，历史失败保留在 [初版验收](reports/ACCEPTANCE.md)。
+当前是可运行的开发版。H1/H3默认采用已验证的固定PD标定（刚度×16、阻尼×4，力矩上限不变）；历史低增益配置仍可显式加载。训练、推扰、地形、随机化、动作处理和独立评价共用一条控制链；运动能力以真实完整 episode 验收，接口通过不代表策略收敛。模型与奖励验收见 [V6 报告](reports/fidelity_v6/README.md)，任务集验收见 [V5 报告](reports/tasks_v5/README.md)，残差RL结果见 [V4 验收](reports/residual_v4/README.md)，跨引擎接口见 [V3 验收](reports/transfer_v3/README.md)，站立标定见 [V2 实测](reports/V2_PROGRESS.md)，历史失败保留在 [初版验收](reports/ACCEPTANCE.md)。
 
 ## 快速运行
 
@@ -56,6 +56,10 @@ Shield 约束的是关节目标和名义 PD 力矩代理，不保证不跌倒，
 ## 残差 RL
 
 新机制明确使用 `q_ref = q_base + Δq_RL`，默认每关节修正上限0.05 rad。PPO只训练修正网络；基础PD控制器固定。提供H1站立/H3抗扰配置、零均值初始化、小幅探索、残差与变化率惩罚，以及 `ghrl evaluate --disable-residual` 同条件消融。完整机制与命令见 [残差RL说明](docs/RESIDUAL_RL.md)。
+
+## 奖励与模型精度
+
+新任务默认使用精简奖励：一个任务目标、两个归一化代价和一次失败惩罚；提供实际贡献分解与反例检查。BAM方程、电气限流/反电动势、共享母线、静摩擦约束、本体传感延迟与历史观测已接入，见 [模型与奖励说明](docs/FIDELITY_AND_REWARDS.md)。**随附电机参数是未辨识示例，不是高保真G1参数。**
 
 ## 成组实验
 

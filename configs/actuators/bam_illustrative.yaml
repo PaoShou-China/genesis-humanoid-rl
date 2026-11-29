@@ -1,0 +1,22 @@
+schema_version: 1
+calibration:
+  status: illustrative
+  source: Generic diagnostic values; not identified G1 motor parameters
+supply:
+  voltage_v: 48.0
+  minimum_voltage_v: 36.0
+  resistance_ohm: 0.05
+groups:
+  '.*':
+    resistance_ohm: 0.3
+    inductance_h: 0.002
+    torque_constant_nm_a: 4.0
+    back_emf_v_s_rad: 4.0
+    current_limit_a: 20.0
+    friction:
+      model: m2
+      kc: 0.2
+      kv: 0.02
+      kcs: 0.1
+      vs: 0.1
+      alpha: 1.5

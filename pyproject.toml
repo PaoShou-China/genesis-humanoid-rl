@@ -27,7 +27,7 @@ ghrl = "humanoid.cli:main"
 include = ["humanoid*", "algorithms*", "evaluation*", "visualization*", "configs*", "scripts*"]
 
 [tool.setuptools.package-data]
-configs = ["robots/*.yaml", "tasks/*.yaml", "algorithms/*.yaml", "experiments/*.yaml", "evaluation/*.yaml"]
+configs = ["robots/*.yaml", "tasks/*.yaml", "algorithms/*.yaml", "experiments/*.yaml", "evaluation/*.yaml", "actuators/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

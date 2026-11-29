@@ -19,3 +19,4 @@ success:
   max_mean_yaw_error_rad_s: 0.3
   min_travel_m: 1.8
 terrain: slope
+reward_profile: minimal

@@ -10,3 +10,5 @@ Genesis, RSL-RL, mjlab and robot assets retain their respective upstream license
 G1 assets download through GenesisLab's pinned manifest; they are not redistributed here.
 SafeHumanoidsPolicy and AXIBO are audited references only: no code, policies or
 assets from these repositories are included without an explicit verified license.
+
+BAM mathematical reference: Duclusaud et al., Extended Friction Models for the Physics Simulation of Servo Actuators, ICRA 2025, arXiv:2410.08650. humanoid/bam.py is an independent equation implementation; no third-party identified motor parameters or BAM implementation files are vendored. The diagnostic parameter file is illustrative and is not a G1 calibration.

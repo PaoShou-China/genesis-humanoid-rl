@@ -8,7 +8,7 @@ from humanoid.control import process_action
 def control_contract(spec, robot=None):
     """Record controller decisions separately from simulator-specific physics."""
     validate_task(spec)
-    if spec.get("objective"):
+    if spec.get("objective") or spec.get("sensing"):
         raise ValueError(
             "Goal-conditioned tasks require a dedicated deployment observation adapter"
         )
@@ -31,9 +31,19 @@ def control_contract(spec, robot=None):
         # DR samples in training robot.json are not nominal deployment gains.
         for field in ("home_rad", "position_limits_rad"):
             nominal[field] = robot[field]
+    bam = None
+    if spec.get("actuator", {}).get("mode") == "bam":
+        from humanoid.bam import load_profile
+
+        actuator = spec["actuator"]
+        parameters, digest = load_profile(
+            actuator["parameter_file"], allow_unidentified=actuator.get("allow_unidentified", False)
+        )
+        bam = {"parameters": parameters, "parameter_sha256": digest}
     proprio = spec.get("actor_observation") == "proprioceptive"
     return {
         "schema_version": 1,
+        "bam": bam,
         "task": spec,
         "robot": nominal,
         "observation_dim": 96 if proprio else 99,
@@ -71,6 +81,8 @@ class PortableController:
         if contract["schema_version"] != 1:
             raise ValueError("Unsupported control contract version")
         expected = control_contract(contract["task"])
+        if contract.get("bam") != expected.get("bam"):
+            raise ValueError("BAM parameter file differs from the exported contract")
         if contract["observation_dim"] != expected["observation_dim"]:
             raise ValueError("Observation dimension does not match task profile")
         self.contract, self.spec = contract, contract["task"]

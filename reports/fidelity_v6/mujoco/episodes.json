@@ -1,0 +1,32 @@
+[
+  {
+    "episode": 0,
+    "success": 1,
+    "terminated": 0,
+    "duration_s": 1.0000000000000007,
+    "max_tilt_rad": 0.1119723990559578,
+    "max_root_displacement_m": 0.1379206430122687,
+    "energy_j": 96.1796066939831,
+    "mean_linear_error_m_s": 0.193644108325243,
+    "mean_yaw_error_rad_s": 0.15900266556069254,
+    "mean_actuator_saturation": 0.004275862067937851,
+    "push_exposed": false,
+    "impulse_magnitude_ns": 0.0,
+    "recovery_time_s": null
+  },
+  {
+    "episode": 1,
+    "success": 1,
+    "terminated": 0,
+    "duration_s": 1.0000000000000007,
+    "max_tilt_rad": 0.06305263936519623,
+    "max_root_displacement_m": 0.06940112938702345,
+    "energy_j": 25.187291134297837,
+    "mean_linear_error_m_s": 0.10729135873261839,
+    "mean_yaw_error_rad_s": 0.20958261150866747,
+    "mean_actuator_saturation": 0.0007586206942796708,
+    "push_exposed": false,
+    "impulse_magnitude_ns": 0.0,
+    "recovery_time_s": null
+  }
+]

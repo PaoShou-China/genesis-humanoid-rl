@@ -23,6 +23,9 @@ def main() -> None:
         choices=["ppo", "residual"],
         help="Optional method preset; task physics and objective stay unchanged",
     )
+    parser.add_argument(
+        "--reward-profile", choices=["minimal"], help="One target and two normalized costs"
+    )
     parser.add_argument("--num-envs", type=int, default=4096)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", default="cuda:0")
@@ -36,11 +39,14 @@ def main() -> None:
     if args.device.startswith("cuda") and not torch.cuda.is_available():
         parser.error("CUDA is unavailable. Use --device cpu for a small smoke run.")
     spec = task_config(args.task, args.task_config)
+    if args.reward_profile:
+        spec["reward_profile"], spec["rewards"] = args.reward_profile, {}
     if args.method == "residual":
         spec.setdefault("controller", {"type": "nominal_pose"})
         spec.setdefault("residual", {"max_position_rad": 0.05, "enabled": True})
         spec["controller"].pop("residual_scale", None)
-        spec["rewards"].update(residual_position=-2.0, residual_rate=-0.001)
+        if spec.get("reward_profile") != "minimal":
+            spec["rewards"].update(residual_position=-2.0, residual_rate=-0.001)
     elif args.method == "ppo":
         spec.pop("controller", None)
         spec.pop("residual", None)

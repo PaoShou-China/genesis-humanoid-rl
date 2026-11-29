@@ -1,0 +1,669 @@
+{
+  "spec": {
+    "task": "H1",
+    "robot": "g1_29dof",
+    "episode_length_s": 20.0,
+    "action_scale": 0.5,
+    "action_clip": 1.0,
+    "commands": {
+      "lin_vel_x": [
+        0.0,
+        0.0
+      ],
+      "lin_vel_y": [
+        0.0,
+        0.0
+      ],
+      "ang_vel_z": [
+        0.0,
+        0.0
+      ]
+    },
+    "rewards": {},
+    "success": {
+      "max_tilt_rad": 0.35,
+      "max_root_displacement_m": 0.25
+    },
+    "pd_gains": {
+      "stiffness_scale": 16.0,
+      "damping_scale": 4.0
+    },
+    "actuator": {
+      "mode": "bam",
+      "parameter_file": "configs/actuators/bam_illustrative.yaml",
+      "allow_unidentified": true,
+      "delay_steps": [
+        0,
+        5
+      ]
+    },
+    "timing": {
+      "physics_dt_s": 0.002,
+      "control_dt_s": 0.02,
+      "substeps": 1
+    },
+    "actor_observation": "proprioceptive",
+    "reward_profile": "minimal",
+    "sensing": {
+      "proprio_delay_steps": [
+        0,
+        1
+      ],
+      "history_length": 3
+    },
+    "contact": {
+      "robot_friction": 0.8,
+      "ground_friction": 1.0,
+      "constraint_timeconst_s": 0.01,
+      "iterations": 100,
+      "tolerance": 1e-08
+    }
+  },
+  "robot": {
+    "num_joints": 29,
+    "joint_names": [
+      "left_hip_pitch_joint",
+      "left_hip_roll_joint",
+      "left_hip_yaw_joint",
+      "left_knee_joint",
+      "left_ankle_pitch_joint",
+      "left_ankle_roll_joint",
+      "right_hip_pitch_joint",
+      "right_hip_roll_joint",
+      "right_hip_yaw_joint",
+      "right_knee_joint",
+      "right_ankle_pitch_joint",
+      "right_ankle_roll_joint",
+      "waist_yaw_joint",
+      "waist_roll_joint",
+      "waist_pitch_joint",
+      "left_shoulder_pitch_joint",
+      "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint",
+      "left_elbow_joint",
+      "left_wrist_roll_joint",
+      "left_wrist_pitch_joint",
+      "left_wrist_yaw_joint",
+      "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint",
+      "right_shoulder_yaw_joint",
+      "right_elbow_joint",
+      "right_wrist_roll_joint",
+      "right_wrist_pitch_joint",
+      "right_wrist_yaw_joint"
+    ],
+    "position_limits_rad": [
+      [
+        -2.5306999683380127,
+        2.8798000812530518
+      ],
+      [
+        -0.5235999822616577,
+        2.967099905014038
+      ],
+      [
+        -2.7576000690460205,
+        2.7576000690460205
+      ],
+      [
+        -0.08726699650287628,
+        2.8798000812530518
+      ],
+      [
+        -0.8726699948310852,
+        0.5235999822616577
+      ],
+      [
+        -0.26179999113082886,
+        0.26179999113082886
+      ],
+      [
+        -2.5306999683380127,
+        2.8798000812530518
+      ],
+      [
+        -2.967099905014038,
+        0.5235999822616577
+      ],
+      [
+        -2.7576000690460205,
+        2.7576000690460205
+      ],
+      [
+        -0.08726699650287628,
+        2.8798000812530518
+      ],
+      [
+        -0.8726699948310852,
+        0.5235999822616577
+      ],
+      [
+        -0.26179999113082886,
+        0.26179999113082886
+      ],
+      [
+        -2.618000030517578,
+        2.618000030517578
+      ],
+      [
+        -0.5199999809265137,
+        0.5199999809265137
+      ],
+      [
+        -0.5199999809265137,
+        0.5199999809265137
+      ],
+      [
+        -3.089200019836426,
+        2.6703999042510986
+      ],
+      [
+        -1.5881999731063843,
+        2.251499891281128
+      ],
+      [
+        -2.618000030517578,
+        2.618000030517578
+      ],
+      [
+        -1.0471999645233154,
+        2.094399929046631
+      ],
+      [
+        -1.9722199440002441,
+        1.9722199440002441
+      ],
+      [
+        -1.6144299507141113,
+        1.6144299507141113
+      ],
+      [
+        -1.6144299507141113,
+        1.6144299507141113
+      ],
+      [
+        -3.089200019836426,
+        2.6703999042510986
+      ],
+      [
+        -2.251499891281128,
+        1.5881999731063843
+      ],
+      [
+        -2.618000030517578,
+        2.618000030517578
+      ],
+      [
+        -1.0471999645233154,
+        2.094399929046631
+      ],
+      [
+        -1.9722199440002441,
+        1.9722199440002441
+      ],
+      [
+        -1.6144299507141113,
+        1.6144299507141113
+      ],
+      [
+        -1.6144299507141113,
+        1.6144299507141113
+      ]
+    ],
+    "home_rad": [
+      -0.31200000643730164,
+      0.0,
+      0.0,
+      0.6690000295639038,
+      -0.3630000054836273,
+      0.0,
+      -0.31200000643730164,
+      0.0,
+      0.0,
+      0.6690000295639038,
+      -0.3630000054836273,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.20000000298023224,
+      0.20000000298023224,
+      0.0,
+      0.6000000238418579,
+      0.0,
+      0.0,
+      0.0,
+      0.20000000298023224,
+      -0.20000000298023224,
+      0.0,
+      0.6000000238418579,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "feet": [
+      "left_ankle_roll_link",
+      "right_ankle_roll_link"
+    ],
+    "floating_base": true,
+    "physics_dt_s": 0.002,
+    "control_dt_s": 0.02,
+    "quaternion_order": "wxyz",
+    "gravity_m_s2": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "kp": [
+      642.8677978515625,
+      1585.5748291015625,
+      642.8677978515625,
+      1585.5748291015625,
+      456.0199279785156,
+      456.0199279785156,
+      642.8677978515625,
+      1585.5748291015625,
+      642.8677978515625,
+      1585.5748291015625,
+      456.0199279785156,
+      456.0199279785156,
+      642.8677978515625,
+      456.0199279785156,
+      456.0199279785156,
+      228.0099639892578,
+      228.0099639892578,
+      228.0099639892578,
+      228.0099639892578,
+      228.0099639892578,
+      268.4532470703125,
+      268.4532470703125,
+      228.0099639892578,
+      228.0099639892578,
+      228.0099639892578,
+      228.0099639892578,
+      228.0099639892578,
+      268.4532470703125,
+      268.4532470703125
+    ],
+    "kd": [
+      10.231558799743652,
+      25.235206604003906,
+      10.231558799743652,
+      25.235206604003906,
+      7.257782936096191,
+      7.257782936096191,
+      10.231558799743652,
+      25.235206604003906,
+      10.231558799743652,
+      25.235206604003906,
+      7.257782936096191,
+      7.257782936096191,
+      10.231558799743652,
+      7.257782936096191,
+      7.257782936096191,
+      3.6288914680480957,
+      3.6288914680480957,
+      3.6288914680480957,
+      3.6288914680480957,
+      3.6288914680480957,
+      4.272565841674805,
+      4.272565841674805,
+      3.6288914680480957,
+      3.6288914680480957,
+      3.6288914680480957,
+      3.6288914680480957,
+      3.6288914680480957,
+      4.272565841674805,
+      4.272565841674805
+    ],
+    "link_masses_kg": [
+      3.812999963760376,
+      1.350000023841858,
+      1.5199999809265137,
+      1.7020000219345093,
+      1.9320000410079956,
+      0.07400000095367432,
+      0.6079999804496765,
+      1.350000023841858,
+      1.5199999809265137,
+      1.7020000219345093,
+      1.9320000410079956,
+      0.07400000095367432,
+      0.6079999804496765,
+      0.21400000154972076,
+      0.0860000029206276,
+      7.817999839782715,
+      0.7179999947547913,
+      0.6430000066757202,
+      0.734000027179718,
+      0.6000000238418579,
+      0.08544500172138214,
+      0.4840500056743622,
+      0.2545759975910187,
+      0.7179999947547913,
+      0.6430000066757202,
+      0.734000027179718,
+      0.6000000238418579,
+      0.08544500172138214,
+      0.4840500056743622,
+      0.2545759975910187
+    ],
+    "total_mass_kg": 33.34114456176758
+  },
+  "system": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "packages": {
+      "torch": "2.15.0+cpu",
+      "genesis-world": "1.3.3",
+      "genesislab": "0.1.0",
+      "rsl-rl-lib": "5.4.1",
+      "tensordict": "0.15.6",
+      "numpy": "2.5.5"
+    },
+    "cuda_build": null,
+    "cuda_available": false,
+    "gpu_names": [],
+    "git_commit": "97452ae8517de040b48269a8a2aa11cf32dfdb9b",
+    "git_dirty": true,
+    "genesislab_commit": "e06f383af31773fc748b1a72b5268bd84b26eb2a"
+  },
+  "source_snapshot_sha256": "7e1395332d7cc0c2c7a57cbbe4e3a49beb31ccfe36daf053cb0a785187ad36c8",
+  "actor_shape": [
+    2,
+    288
+  ],
+  "critic_shape": [
+    2,
+    139
+  ],
+  "reward_terms": [
+    "task_target",
+    "effort_cost",
+    "slew_cost",
+    "failure_event"
+  ],
+  "integrated_contributions_slot0": {
+    "task_target": 0.15943397998809816,
+    "effort_cost": -4.9905492924153816e-05,
+    "slew_cost": -5.000000783184078e-07,
+    "failure_event": 0.0
+  },
+  "rows": [
+    {
+      "step": 0,
+      "reward": 0.01996449939906597,
+      "weighted_rates": {
+        "task_target": 0.9991637468338013,
+        "effort_cost": -0.0009337803348898888,
+        "slew_cost": -5.000000783184078e-06,
+        "failure_event": -0.0
+      },
+      "residual_requested_rad": 0.0,
+      "residual_effective_rad": 0.0,
+      "linear_error_m_s": 0.20014068484306335,
+      "yaw_error_rad_s": 0.6717800498008728,
+      "tilt_rad": 0.00905629899352789,
+      "root_displacement_m": 0.003231725422665477,
+      "joint_speed_rad_s": 1.1137770414352417,
+      "power_w": 614.4442749023438,
+      "slip_speed_m_s": 0.0,
+      "contact_count": 0.0,
+      "com_x_m": 0.0363210067152977,
+      "com_y_m": -0.0014914696803316474,
+      "com_z_m": 0.6723789572715759,
+      "joint_limit_violation": 0.0,
+      "torque_limit_violation": 0.0,
+      "actuator_last_step_saturation": 0.03448275849223137,
+      "action_intervention": 0.0,
+      "shield_intervention": 0.0,
+      "shield_infeasible": 0.0,
+      "external_force_n": 0.0,
+      "electrical_input_power_w": 453.4055480957031,
+      "copper_loss_w": 310.978271484375,
+      "supply_voltage_v": 47.353416442871094,
+      "motor_current_peak_a": 20.0
+    },
+    {
+      "step": 1,
+      "reward": 0.01992170326411724,
+      "weighted_rates": {
+        "task_target": 0.9966841340065002,
+        "effort_cost": -0.0005989671917632222,
+        "slew_cost": -0.0,
+        "failure_event": -0.0
+      },
+      "residual_requested_rad": 0.0,
+      "residual_effective_rad": 0.0,
+      "linear_error_m_s": 0.19281359016895294,
+      "yaw_error_rad_s": 0.2846232056617737,
+      "tilt_rad": 0.01732560247182846,
+      "root_displacement_m": 0.007377977948635817,
+      "joint_speed_rad_s": 0.9450469017028809,
+      "power_w": 523.3350219726562,
+      "slip_speed_m_s": 0.0,
+      "contact_count": 0.0,
+      "com_x_m": 0.03584464639425278,
+      "com_y_m": 0.0002956844982691109,
+      "com_z_m": 0.668857991695404,
+      "joint_limit_violation": 0.0,
+      "torque_limit_violation": 0.0,
+      "actuator_last_step_saturation": 0.03448275849223137,
+      "action_intervention": 0.0,
+      "shield_intervention": 0.0,
+      "shield_infeasible": 0.0,
+      "external_force_n": 0.0,
+      "electrical_input_power_w": 143.03697204589844,
+      "copper_loss_w": 119.67866516113281,
+      "supply_voltage_v": 47.81473159790039,
+      "motor_current_peak_a": 12.5
+    },
+    {
+      "step": 2,
+      "reward": 0.019940806552767754,
+      "weighted_rates": {
+        "task_target": 0.9972333908081055,
+        "effort_cost": -0.00019304914167150855,
+        "slew_cost": -0.0,
+        "failure_event": -0.0
+      },
+      "residual_requested_rad": 0.0,
+      "residual_effective_rad": 0.0,
+      "linear_error_m_s": 0.1424485594034195,
+      "yaw_error_rad_s": 0.8200978636741638,
+      "tilt_rad": 0.014902718365192413,
+      "root_displacement_m": 0.007735710125416517,
+      "joint_speed_rad_s": 0.23598478734493256,
+      "power_w": 41.926856994628906,
+      "slip_speed_m_s": 0.0678342878818512,
+      "contact_count": 2.0,
+      "com_x_m": 0.03599520027637482,
+      "com_y_m": 0.00139453390147537,
+      "com_z_m": 0.6677647829055786,
+      "joint_limit_violation": 0.0,
+      "torque_limit_violation": 0.0,
+      "actuator_last_step_saturation": 0.0,
+      "action_intervention": 0.0,
+      "shield_intervention": 0.0,
+      "shield_infeasible": 0.0,
+      "external_force_n": 0.0,
+      "electrical_input_power_w": 119.70861053466797,
+      "copper_loss_w": 116.0716552734375,
+      "supply_voltage_v": 47.87199401855469,
+      "motor_current_peak_a": 12.573869705200195
+    },
+    {
+      "step": 3,
+      "reward": 0.019949039444327354,
+      "weighted_rates": {
+        "task_target": 0.9976366758346558,
+        "effort_cost": -0.00018471365910954773,
+        "slew_cost": -0.0,
+        "failure_event": -0.0
+      },
+      "residual_requested_rad": 0.0,
+      "residual_effective_rad": 0.0,
+      "linear_error_m_s": 0.10465282201766968,
+      "yaw_error_rad_s": 0.856063961982727,
+      "tilt_rad": 0.013029061257839203,
+      "root_displacement_m": 0.007827661000192165,
+      "joint_speed_rad_s": 0.18791988492012024,
+      "power_w": 47.55842971801758,
+      "slip_speed_m_s": 0.06907346844673157,
+      "contact_count": 2.0,
+      "com_x_m": 0.035914190113544464,
+      "com_y_m": 0.0022921995259821415,
+      "com_z_m": 0.668057918548584,
+      "joint_limit_violation": 0.0,
+      "torque_limit_violation": 0.0,
+      "actuator_last_step_saturation": 0.0,
+      "action_intervention": 0.0,
+      "shield_intervention": 0.0,
+      "shield_infeasible": 0.0,
+      "external_force_n": 0.0,
+      "electrical_input_power_w": 113.23186492919922,
+      "copper_loss_w": 105.84654235839844,
+      "supply_voltage_v": 47.88084030151367,
+      "motor_current_peak_a": 12.350828170776367
+    },
+    {
+      "step": 4,
+      "reward": 0.01991700939834118,
+      "weighted_rates": {
+        "task_target": 0.996135950088501,
+        "effort_cost": -0.00026538054225966334,
+        "slew_cost": -2.000000313273631e-05,
+        "failure_event": -0.0
+      },
+      "residual_requested_rad": 0.0,
+      "residual_effective_rad": 0.0,
+      "linear_error_m_s": 0.10032645612955093,
+      "yaw_error_rad_s": 1.786614179611206,
+      "tilt_rad": 0.01855495385825634,
+      "root_displacement_m": 0.008143268525600433,
+      "joint_speed_rad_s": 0.49151718616485596,
+      "power_w": 129.32611083984375,
+      "slip_speed_m_s": 0.04121099039912224,
+      "contact_count": 1.0,
+      "com_x_m": 0.0354909710586071,
+      "com_y_m": 0.0029581431299448013,
+      "com_z_m": 0.6684632301330566,
+      "joint_limit_violation": 0.0,
+      "torque_limit_violation": 0.0,
+      "actuator_last_step_saturation": 0.0,
+      "action_intervention": 0.0,
+      "shield_intervention": 0.0,
+      "shield_infeasible": 0.0,
+      "external_force_n": 0.0,
+      "electrical_input_power_w": 111.37229919433594,
+      "copper_loss_w": 93.80758666992188,
+      "supply_voltage_v": 47.84904479980469,
+      "motor_current_peak_a": 10.805246353149414
+    },
+    {
+      "step": 5,
+      "reward": 0.019901741296052933,
+      "weighted_rates": {
+        "task_target": 0.9952415823936462,
+        "effort_cost": -0.00015453793457709253,
+        "slew_cost": -0.0,
+        "failure_event": -0.0
+      },
+      "residual_requested_rad": 0.0,
+      "residual_effective_rad": 0.0,
+      "linear_error_m_s": 0.09282815456390381,
+      "yaw_error_rad_s": 1.595626711845398,
+      "tilt_rad": 0.02185067906975746,
+      "root_displacement_m": 0.007383334916085005,
+      "joint_speed_rad_s": 0.30753740668296814,
+      "power_w": 43.21653747558594,
+      "slip_speed_m_s": 0.04523526504635811,
+      "contact_count": 1.0,
+      "com_x_m": 0.03506554290652275,
+      "com_y_m": 0.003099957248196006,
+      "com_z_m": 0.6685642004013062,
+      "joint_limit_violation": 0.0,
+      "torque_limit_violation": 0.0,
+      "actuator_last_step_saturation": 0.0,
+      "action_intervention": 0.0,
+      "shield_intervention": 0.0,
+      "shield_infeasible": 0.0,
+      "external_force_n": 0.0,
+      "electrical_input_power_w": 55.87726593017578,
+      "copper_loss_w": 40.30643081665039,
+      "supply_voltage_v": 47.93590545654297,
+      "motor_current_peak_a": 6.980985164642334
+    },
+    {
+      "step": 6,
+      "reward": 0.019898362457752228,
+      "weighted_rates": {
+        "task_target": 0.9950210452079773,
+        "effort_cost": -0.00010291344369761646,
+        "slew_cost": -0.0,
+        "failure_event": -0.0
+      },
+      "residual_requested_rad": 0.0,
+      "residual_effective_rad": 0.0,
+      "linear_error_m_s": 0.06231850013136864,
+      "yaw_error_rad_s": 0.4958161413669586,
+      "tilt_rad": 0.023236246779561043,
+      "root_displacement_m": 0.006040888838469982,
+      "joint_speed_rad_s": 0.11748778074979782,
+      "power_w": 23.874591827392578,
+      "slip_speed_m_s": 0.012504186481237411,
+      "contact_count": 2.0,
+      "com_x_m": 0.03474455699324608,
+      "com_y_m": 0.003422859823331237,
+      "com_z_m": 0.6686880588531494,
+      "joint_limit_violation": 0.0,
+      "torque_limit_violation": 0.0,
+      "actuator_last_step_saturation": 0.0,
+      "action_intervention": 0.0,
+      "shield_intervention": 0.0,
+      "shield_infeasible": 0.0,
+      "external_force_n": 0.0,
+      "electrical_input_power_w": 53.47934341430664,
+      "copper_loss_w": 39.588157653808594,
+      "supply_voltage_v": 47.943115234375,
+      "motor_current_peak_a": 6.237054824829102
+    },
+    {
+      "step": 7,
+      "reward": 0.01989041082561016,
+      "weighted_rates": {
+        "task_target": 0.99458247423172,
+        "effort_cost": -6.193239823915064e-05,
+        "slew_cost": -0.0,
+        "failure_event": -0.0
+      },
+      "residual_requested_rad": 0.0,
+      "residual_effective_rad": 0.0,
+      "linear_error_m_s": 0.052683766931295395,
+      "yaw_error_rad_s": 0.19169014692306519,
+      "tilt_rad": 0.024645527824759483,
+      "root_displacement_m": 0.005441894754767418,
+      "joint_speed_rad_s": 0.11029735207557678,
+      "power_w": 13.763521194458008,
+      "slip_speed_m_s": 0.006818688474595547,
+      "contact_count": 2.0,
+      "com_x_m": 0.03467055782675743,
+      "com_y_m": 0.0037857326678931713,
+      "com_z_m": 0.668798565864563,
+      "joint_limit_violation": 0.0,
+      "torque_limit_violation": 0.0,
+      "actuator_last_step_saturation": 0.0,
+      "action_intervention": 0.0,
+      "shield_intervention": 0.0,
+      "shield_infeasible": 0.0,
+      "external_force_n": 0.0,
+      "electrical_input_power_w": 38.909847259521484,
+      "copper_loss_w": 32.72500228881836,
+      "supply_voltage_v": 47.957942962646484,
+      "motor_current_peak_a": 5.890664100646973
+    }
+  ],
+  "ppo_iterations": 2,
+  "hardware_fidelity_validated": false,
+  "policy_convergence_claimed": false
+}

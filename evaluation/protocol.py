@@ -15,8 +15,17 @@ def physical_protocol(spec, *, seed, num_envs, episodes):
 
         objective.pop("motion_file")
         objective["motion_sha256"] = require_motion(spec)["file_sha256"]
+    bam = None
+    if spec.get("actuator", {}).get("mode") == "bam":
+        from humanoid.bam import load_profile
+
+        a = spec["actuator"]
+        profile, digest = load_profile(
+            a["parameter_file"], allow_unidentified=a.get("allow_unidentified", False)
+        )
+        bam = {"parameter_sha256": digest, "calibration": profile["calibration"]}
     return {
-        "version": 4,
+        "version": 5,
         "task": spec["task"],
         "robot": spec["robot"],
         "episode_length_s": spec["episode_length_s"],
@@ -27,6 +36,9 @@ def physical_protocol(spec, *, seed, num_envs, episodes):
         "pd_gains": spec.get("pd_gains", {}),
         "push": spec.get("push"),
         "objective": objective,
+        "bam": bam,
+        "contact": spec.get("contact", {}),
+        "proprio_delay_steps": spec.get("sensing", {}).get("proprio_delay_steps", [0, 0]),
         "reset_joint_range": spec.get("reset_joint_range", [-0.1, 0.1]),
         "actuator": {
             "mode": spec.get("actuator", {}).get("mode", "implicit"),

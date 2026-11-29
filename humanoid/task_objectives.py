@@ -207,10 +207,12 @@ class TaskObjective:
             )
         if self.kind == "jump":
             flying = ~self.env.scene["feet_contact"].data.in_contact.any(-1)
-            self.flight_time = torch.where(
-                fresh & flying,
-                self.flight_time + self.env.step_dt,
-                torch.where(fresh, torch.zeros_like(self.flight_time), self.flight_time),
+            self.flight_time.copy_(
+                torch.where(
+                    fresh & flying,
+                    self.flight_time + self.env.step_dt,
+                    torch.where(fresh, torch.zeros_like(self.flight_time), self.flight_time),
+                )
             )
             height = data.root_pos_w[:, 2] - self.env.scene.env_origins[:, 2]
             self.airborne |= (
@@ -221,8 +223,8 @@ class TaskObjective:
             stable &= self.airborne & ~flying & (tick * self.env.step_dt >= 1.6)
         if self.kind == "object_push":
             stable &= self.env.scene["object"].data.root_lin_vel_w.norm(dim=-1) < 0.1
-        self.hold = torch.where(
-            fresh, torch.where(stable, self.hold + self.env.step_dt, 0), self.hold
+        self.hold.copy_(
+            torch.where(fresh, torch.where(stable, self.hold + self.env.step_dt, 0), self.hold)
         )
         # Acquisition memory is useful for jump/navigation; terminal failure is
         # checked independently and always overrides this event in evaluation.
@@ -230,7 +232,7 @@ class TaskObjective:
         if self.kind in ("jump", "waypoint", "object_push"):
             self.achieved |= fresh & attained
         else:
-            self.achieved = torch.where(fresh, attained, self.achieved)
+            self.achieved.copy_(torch.where(fresh, attained, self.achieved))
         self.last_tick.copy_(tick)
 
 

@@ -55,6 +55,30 @@ def make_env_cfg(
             morph=lambda: gs.morphs.Box(size=(0.25, 0.25, 0.25), pos=(0.7, 0.0, 0.125)),
             material=gs.materials.Rigid(rho=100.0),
         )
+    contact = spec.get("contact", {})
+    if contact:
+        import genesis as gs
+
+        for key, material_name in (("robot", "robot_friction"), ("ground", "ground_friction")):
+            if material_name in contact:
+                cfg.scene.entities[key].material = gs.materials.Rigid(
+                    friction=contact[material_name]
+                )
+        for name, field in (
+            ("iterations", "iterations"),
+            ("tolerance", "tolerance"),
+            ("constraint_timeconst_s", "constraint_timeconst"),
+        ):
+            if name in contact:
+                setattr(cfg.sim.rigid, field, contact[name])
+    sensing = spec.get("sensing", {})
+    if sensing:
+        lag = sensing.get("proprio_delay_steps", [0, 0])
+        cfg.observations["actor"].history_length = sensing.get("history_length", 1)
+        for name in ("base_lin_vel", "base_ang_vel", "projected_gravity", "joint_pos", "joint_vel"):
+            if name in cfg.observations["actor"].terms:
+                term = cfg.observations["actor"].terms[name]
+                term.delay_min_lag, term.delay_max_lag = lag
     cfg.seed = seed
     cfg.episode_length_s = spec["episode_length_s"]
     cfg.actions["joint_pos"].scale = spec["action_scale"]
@@ -77,18 +101,35 @@ def make_env_cfg(
     cfg.decimation = round(timing.get("control_dt_s", 0.02) / cfg.sim.dt)
     if spec.get("actor_observation") == "proprioceptive":
         cfg.observations["actor"].terms.pop("base_lin_vel")
-    if spec.get("actuator", {}).get("mode") == "explicit_pd":
+    if spec.get("actuator", {}).get("mode") in ("explicit_pd", "bam"):
         from dataclasses import asdict
-        from humanoid.actuators import SampledPdCfg
+        from humanoid.actuators import SampledPdCfg, BamCfg
 
         actuator_spec = spec["actuator"]
+        actuator_type = BamCfg if actuator_spec["mode"] == "bam" else SampledPdCfg
+        extras = {}
+        if actuator_type is BamCfg:
+            cfg.sim.rigid.batch_dofs_info = True
+            extras = {
+                "parameter_file": actuator_spec["parameter_file"],
+                "allow_unidentified": actuator_spec.get("allow_unidentified", False),
+                "physics_dt": cfg.sim.dt,
+            }
         cfg.scene.entities["robot"].actuators = tuple(
-            SampledPdCfg(
+            actuator_type(
                 **asdict(actuator),
+                **extras,
                 delay_steps=tuple(actuator_spec.get("delay_steps", [0, 0])),
                 no_load_speed_rad_s=actuator_spec.get("no_load_speed_rad_s"),
             )
             for actuator in cfg.scene.entities["robot"].actuators
+        )
+    if spec.get("actuator", {}).get("mode") == "bam":
+        from genesislab.managers import ObservationTermCfg
+        from humanoid.bam import critic_motor_state
+
+        cfg.observations["critic"].terms["motor_state"] = ObservationTermCfg(
+            func=critic_motor_state
         )
     # Upstream flat training includes velocity kicks. Nominal PPO must not.
     cfg.events.pop("push_robot", None)
@@ -165,6 +206,10 @@ def make_env_cfg(
         cfg.events["dr_gains"] = EventTermCfg(
             func=mdp.randomize_joint_gains, mode="startup", params=gain_params
         )
+    if spec.get("reward_profile") == "minimal":
+        from humanoid.minimal_rewards import terms
+
+        cfg.rewards = terms()
     for key, weight in spec["rewards"].items():
         if key not in cfg.rewards:
             raise ValueError(f"Unknown reward term: {key}")

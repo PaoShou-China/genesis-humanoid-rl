@@ -93,10 +93,12 @@ def main():
         contract["task"]["residual"] = dict(contract["task"]["residual"], enabled=False)
     controller = PortableController(contract)
     spec, values = contract["task"], controller.values
-    if spec.get("actuator", {}).get("mode", "implicit") != "explicit_pd":
+    if spec.get("actuator", {}).get("mode", "implicit") not in ("explicit_pd", "bam"):
         parser.error(
-            "MuJoCo adapter requires an explicit_pd contract; implicit equivalence is undefined"
+            "MuJoCo adapter requires an explicit_pd or bam contract; implicit equivalence is undefined"
         )
+    if spec.get("contact"):
+        parser.error("MuJoCo contact-parameter adapter is not implemented; no silent substitution")
     if spec.get("randomization"):
         parser.error("MuJoCo adapter does not yet implement physical DR; use a nominal config")
     cache = Path(os.environ.get("GENESISLAB_ASSET_CACHE", Path.home() / ".cache/genesislab/assets"))
@@ -131,6 +133,15 @@ def main():
                 delay = CommandDelay(
                     values["home_rad"], tuple(actuator_spec.get("delay_steps", [0, 0]))
                 )
+                drive = supply = None
+                if actuator_spec.get("mode") == "bam":
+                    from humanoid.bam import ElectricalDrive, SharedSupply
+
+                    parameters = contract["bam"]["parameters"]
+                    drive = ElectricalDrive(
+                        parameters, controller.robot["joint_names"], values["home_rad"], dt
+                    )
+                    supply = SharedSupply(parameters, [drive])
                 last = torch.zeros(1, 29)
                 schedule = command_schedule(
                     spec,
@@ -187,6 +198,16 @@ def main():
                             values["effort_limit_nm"],
                             no_load_speed=actuator_spec.get("no_load_speed_rad_s"),
                         )
+                        if drive is not None:
+                            # Use the same requested current-loop torque and the
+                            # same M1/M2 constraint budget as the Genesis adapter.
+                            torque, budget = drive.step(
+                                requested,
+                                now["dq"],
+                                values["effort_limit_nm"],
+                                supply.get(step * decimation + substep),
+                            )
+                            model.dof_frictionloss[vids] = budget[0].numpy()
                         data.qfrc_applied[:] = 0
                         data.qfrc_applied[vids] = torque[0].numpy()
                         data.xfrc_applied[:] = 0

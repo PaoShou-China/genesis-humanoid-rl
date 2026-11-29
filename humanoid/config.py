@@ -56,6 +56,8 @@ def validate_task(cfg: dict[str, Any], task: str | None = None) -> dict[str, Any
         "actor_observation",
         "residual",
         "objective",
+        "contact",
+        "sensing",
     }
     unknown = set(cfg) - allowed
     if unknown:
@@ -131,15 +133,21 @@ def validate_task(cfg: dict[str, Any], task: str | None = None) -> dict[str, Any
     reset = cfg.get("reset_joint_range", [-0.1, 0.1])
     if len(reset) != 2 or not all(math.isfinite(v) for v in reset) or reset[0] > reset[1]:
         raise ValueError("Invalid joint reset range")
-    if cfg.get("reward_profile") not in (None, "survival", "soft_safety"):
+    if cfg.get("reward_profile") not in (None, "survival", "soft_safety", "minimal"):
         raise ValueError("Unknown reward profile")
     if cfg.get("actor_observation", "truth_velocity") not in ("truth_velocity", "proprioceptive"):
         raise ValueError("Unknown actor observation profile")
     actuator = cfg.get("actuator", {})
-    if set(actuator) - {"mode", "delay_steps", "no_load_speed_rad_s"}:
+    if set(actuator) - {
+        "mode",
+        "delay_steps",
+        "no_load_speed_rad_s",
+        "parameter_file",
+        "allow_unidentified",
+    }:
         raise ValueError("Unknown actuator field")
     mode = actuator.get("mode", "implicit")
-    if mode not in ("implicit", "explicit_pd"):
+    if mode not in ("implicit", "explicit_pd", "bam"):
         raise ValueError("Unknown actuator mode")
     delay = actuator.get("delay_steps", [0, 0])
     if (
@@ -154,6 +162,21 @@ def validate_task(cfg: dict[str, Any], task: str | None = None) -> dict[str, Any
         raise ValueError("no_load_speed_rad_s must be finite and positive")
     if mode == "implicit" and (delay != [0, 0] and delay != (0, 0) or speed is not None):
         raise ValueError("Delay and speed envelope require explicit_pd")
+    if mode == "bam":
+        from humanoid.bam import load_profile
+
+        if speed is not None:
+            raise ValueError(
+                "BAM uses electrical voltage/current limits, not a second speed envelope"
+            )
+        if type(actuator.get("allow_unidentified", False)) is not bool:
+            raise ValueError("allow_unidentified must be boolean")
+        load_profile(
+            actuator.get("parameter_file", ""),
+            allow_unidentified=actuator.get("allow_unidentified", False),
+        )
+    elif set(actuator) & {"parameter_file", "allow_unidentified"}:
+        raise ValueError("BAM parameter fields require mode bam")
     timing = cfg.get("timing", {})
     if set(timing) - {"physics_dt_s", "control_dt_s", "substeps"}:
         raise ValueError("Unknown timing field")
@@ -166,6 +189,39 @@ def validate_task(cfg: dict[str, Any], task: str | None = None) -> dict[str, Any
         raise ValueError("control_dt_s must be an integer multiple of physics_dt_s")
     if type(timing.get("substeps", 2)) is not int or not 1 <= timing.get("substeps", 2) <= 100:
         raise ValueError("substeps must be an integer in [1, 100]")
+    contact = cfg.get("contact", {})
+    if set(contact) - {
+        "robot_friction",
+        "ground_friction",
+        "constraint_timeconst_s",
+        "iterations",
+        "tolerance",
+    }:
+        raise ValueError("Unknown contact/solver parameter")
+    for name, value in contact.items():
+        if name == "iterations":
+            if type(value) is not int or value < 1:
+                raise ValueError("Contact iterations must be a positive integer")
+        elif not math.isfinite(value) or value <= 0:
+            raise ValueError("Contact parameters must be finite and positive")
+    if cfg.get("terrain", "flat") != "flat" and "ground_friction" in contact:
+        raise ValueError("Ground material override currently supports flat scenes only")
+    sensing = cfg.get("sensing", {})
+    if set(sensing) - {"proprio_delay_steps", "history_length"}:
+        raise ValueError("Unknown sensing parameter")
+    lag = sensing.get("proprio_delay_steps", [0, 0])
+    if (
+        not isinstance(lag, (list, tuple))
+        or len(lag) != 2
+        or any(type(v) is not int for v in lag)
+        or not 0 <= lag[0] <= lag[1] <= 100
+    ):
+        raise ValueError("Proprioceptive delay must be ordered integer policy steps")
+    if (
+        type(sensing.get("history_length", 1)) is not int
+        or not 1 <= sensing.get("history_length", 1) <= 32
+    ):
+        raise ValueError("History length must be an integer in [1, 32]")
     dr = cfg.get("randomization", {})
     gains = cfg.get("pd_gains", {})
     if set(gains) - {"stiffness_scale", "damping_scale"} or any(
