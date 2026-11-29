@@ -1,0 +1,274 @@
+{
+  "integrity": {
+    "explicit_pd": {
+      "naive_max_response_error": 0.0012701153755187988,
+      "canonical_max_response_error": 0.0,
+      "canonical_response_bitwise_equal": true
+    },
+    "delay_speed": {
+      "naive_max_response_error": 0.0017498508095741272,
+      "canonical_max_response_error": 0.0,
+      "canonical_response_bitwise_equal": true
+    }
+  },
+  "local_assay": {
+    "study": "Local response-orthogonal decomposition assay",
+    "rank": 4,
+    "singular_values": [
+      525.5080678264172,
+      205.1390383493802,
+      91.28244373957736,
+      18.275052581719187
+    ],
+    "calibration_unexplained_response_fraction": 0.8427088815690635,
+    "normal_equation_error": 8.417396542807276e-13,
+    "coefficients": {
+      "action": [
+        0.002633753528538626,
+        0.00043924692757893333,
+        0.0005312128731773244,
+        -0.0011213165711164402
+      ],
+      "response": [
+        0.00498206164450327,
+        -0.00828220496515285,
+        0.008645299832431477,
+        -0.0016963672221395724
+      ]
+    },
+    "validation": {
+      "explicit_pd": {
+        "action": {
+          "response_rmse": 0.02895500897726723,
+          "relative_squared_error": 1.6559934809489252,
+          "max_tilt_rad": 0.054085806012153625,
+          "max_displacement_m": 0.05795400217175484,
+          "clipped_entries": 0
+        },
+        "response": {
+          "response_rmse": 0.02725973732495478,
+          "relative_squared_error": 1.4677583112201094,
+          "max_tilt_rad": 0.05899062380194664,
+          "max_displacement_m": 0.05786985531449318,
+          "clipped_entries": 0
+        },
+        "reconstruction_max_response_error": 0.0012701153755187988
+      },
+      "delay_speed": {
+        "action": {
+          "response_rmse": 0.027760004953423466,
+          "relative_squared_error": 1.3355957978996562,
+          "max_tilt_rad": 0.05409352481365204,
+          "max_displacement_m": 0.05796683207154274,
+          "clipped_entries": 0
+        },
+        "response": {
+          "response_rmse": 0.027794941631424652,
+          "relative_squared_error": 1.3389596764449334,
+          "max_tilt_rad": 0.05895320698618889,
+          "max_displacement_m": 0.057803425937891006,
+          "clipped_entries": 0
+        },
+        "reconstruction_max_response_error": 0.0017498508095741272
+      }
+    },
+    "limitations": [
+      "Existing actor analyzed; no new PPO policy trained",
+      "Two actuator configurations within Genesis, not two engines",
+      "Low-force 2-second local assay, not recovery success evaluation",
+      "Contact/saturation invalidate global differentiability claims",
+      "Fixed 4-feature controller family; no universal necessity claim"
+    ]
+  },
+  "refinement": {
+    "calibration_decision": {
+      "prune": false,
+      "selected": "teacher",
+      "reason": "No calibration candidate meets the model-wise response and quality limits"
+    },
+    "results": {
+      "Genesis": {
+        "pd": {
+          "n": 24,
+          "success_rate": 0.75,
+          "quiet_success_rate": 1.0,
+          "by_force": {
+            "0.0": {
+              "n": 8,
+              "success_rate": 1.0
+            },
+            "60.0": {
+              "n": 8,
+              "success_rate": 1.0
+            },
+            "90.0": {
+              "n": 8,
+              "success_rate": 0.5
+            }
+          },
+          "all_direction_force_limit_n": 60.0,
+          "mean_recovery_s_successes": 0.10499999920527141,
+          "mean_energy_j": 13.83352118730545,
+          "mean_energy_j_successes": 13.736877799034119,
+          "pre_exposure_failures": 0
+        },
+        "teacher": {
+          "n": 24,
+          "success_rate": 0.75,
+          "quiet_success_rate": 1.0,
+          "by_force": {
+            "0.0": {
+              "n": 8,
+              "success_rate": 1.0
+            },
+            "60.0": {
+              "n": 8,
+              "success_rate": 1.0
+            },
+            "90.0": {
+              "n": 8,
+              "success_rate": 0.5
+            }
+          },
+          "all_direction_force_limit_n": 60.0,
+          "mean_recovery_s_successes": 0.19833332300186157,
+          "mean_energy_j": 15.962894996007284,
+          "mean_energy_j_successes": 16.50237889289856,
+          "pre_exposure_failures": 0
+        },
+        "action": {
+          "n": 24,
+          "success_rate": 0.6875,
+          "quiet_success_rate": 1.0,
+          "by_force": {
+            "0.0": {
+              "n": 8,
+              "success_rate": 1.0
+            },
+            "60.0": {
+              "n": 8,
+              "success_rate": 1.0
+            },
+            "90.0": {
+              "n": 8,
+              "success_rate": 0.375
+            }
+          },
+          "all_direction_force_limit_n": 60.0,
+          "mean_recovery_s_successes": 0.07090908830816095,
+          "mean_energy_j": 12.684546281894049,
+          "mean_energy_j_successes": 11.728766303313407,
+          "pre_exposure_failures": 0
+        },
+        "response": {
+          "n": 24,
+          "success_rate": 0.6875,
+          "quiet_success_rate": 1.0,
+          "by_force": {
+            "0.0": {
+              "n": 8,
+              "success_rate": 1.0
+            },
+            "60.0": {
+              "n": 8,
+              "success_rate": 1.0
+            },
+            "90.0": {
+              "n": 8,
+              "success_rate": 0.375
+            }
+          },
+          "all_direction_force_limit_n": 60.0,
+          "mean_recovery_s_successes": 0.06909090822393243,
+          "mean_energy_j": 13.415226777394613,
+          "mean_energy_j_successes": 11.809999164782072,
+          "pre_exposure_failures": 0
+        },
+        "guarded": {
+          "n": 24,
+          "success_rate": 0.75,
+          "quiet_success_rate": 1.0,
+          "by_force": {
+            "0.0": {
+              "n": 8,
+              "success_rate": 1.0
+            },
+            "60.0": {
+              "n": 8,
+              "success_rate": 1.0
+            },
+            "90.0": {
+              "n": 8,
+              "success_rate": 0.5
+            }
+          },
+          "all_direction_force_limit_n": 60.0,
+          "mean_recovery_s_successes": 0.19833332300186157,
+          "mean_energy_j": 15.962894996007284,
+          "mean_energy_j_successes": 16.50237889289856,
+          "pre_exposure_failures": 0,
+          "alias": "teacher",
+          "reason": "Neural branch retained by calibration gate"
+        }
+      },
+      "MuJoCo": {
+        "pd": {
+          "episodes": 24,
+          "success_rate": 0.6875,
+          "mean_duration_s": 3.701666666666481,
+          "hardware_validated": false,
+          "quiet_success_rate": 1.0,
+          "bank_sha256": "fb7a52456a8925693b53404d721931f8d8eba9ad29c6c63d56e68b4d1e886c0f"
+        },
+        "teacher": {
+          "episodes": 24,
+          "success_rate": 0.75,
+          "mean_duration_s": 3.7316666666664773,
+          "hardware_validated": false,
+          "quiet_success_rate": 1.0,
+          "bank_sha256": "fb7a52456a8925693b53404d721931f8d8eba9ad29c6c63d56e68b4d1e886c0f"
+        },
+        "action": {
+          "episodes": 24,
+          "success_rate": 0.6875,
+          "mean_duration_s": 3.6916666666664817,
+          "hardware_validated": false,
+          "quiet_success_rate": 1.0,
+          "bank_sha256": "fb7a52456a8925693b53404d721931f8d8eba9ad29c6c63d56e68b4d1e886c0f"
+        },
+        "response": {
+          "episodes": 24,
+          "success_rate": 0.6875,
+          "mean_duration_s": 3.6908333333331487,
+          "hardware_validated": false,
+          "quiet_success_rate": 1.0,
+          "bank_sha256": "fb7a52456a8925693b53404d721931f8d8eba9ad29c6c63d56e68b4d1e886c0f"
+        },
+        "guarded": {
+          "episodes": 24,
+          "success_rate": 0.75,
+          "mean_duration_s": 3.7316666666664773,
+          "hardware_validated": false,
+          "quiet_success_rate": 1.0,
+          "bank_sha256": "fb7a52456a8925693b53404d721931f8d8eba9ad29c6c63d56e68b4d1e886c0f",
+          "alias": "teacher",
+          "reason": "Neural branch retained by calibration gate"
+        }
+      }
+    },
+    "training_seeds": [
+      0
+    ],
+    "new_policy_trained": false,
+    "test_shift": "New initial states; 60/90N vs calibration 30N; diagonal directions",
+    "MuJoCo_used_for_fit": false,
+    "frozen_hashes_verified": true,
+    "limitations": [
+      "Single existing actor; no learning-efficiency claim",
+      "Finite short recovery bank; no safety guarantee",
+      "Both engine and disturbance shifts affect held-out MuJoCo",
+      "Fallback preserves teacher behavior but does not establish a compression benefit"
+    ]
+  },
+  "interpretation": "Existing-actor consolidation study, not a new PPO learning result"
+}

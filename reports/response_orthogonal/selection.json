@@ -1,0 +1,95 @@
+{
+  "decision": {
+    "prune": false,
+    "selected": "teacher",
+    "reason": "No calibration candidate meets the model-wise response and quality limits"
+  },
+  "candidates": [
+    {
+      "name": "response_0.25",
+      "coefficients": [
+        0.0012455154111258174,
+        -0.0020705512412882124,
+        0.002161324958107869,
+        -0.0004240918055348931
+      ],
+      "relative_errors": [
+        0.9285966266010465,
+        0.9295375544804236
+      ],
+      "quality_passed": true
+    },
+    {
+      "name": "response_0.5",
+      "coefficients": [
+        0.002491030822251635,
+        -0.004141102482576425,
+        0.004322649916215738,
+        -0.0008481836110697862
+      ],
+      "relative_errors": [
+        0.9416208785722743,
+        0.9369014861647258
+      ],
+      "quality_passed": true
+    },
+    {
+      "name": "response_1",
+      "coefficients": [
+        0.00498206164450327,
+        -0.00828220496515285,
+        0.008645299832431477,
+        -0.0016963672221395724
+      ],
+      "relative_errors": [
+        0.9668607560879333,
+        1.0151916761711712
+      ],
+      "quality_passed": true
+    }
+  ],
+  "per_model": {
+    "explicit_pd": {
+      "response_0.25": {
+        "relative_squared_error": 0.9285966266010465,
+        "max_tilt_rad": 0.07070513814687729,
+        "max_displacement_m": 0.057459551841020584,
+        "clipped_entries": 0
+      },
+      "response_0.5": {
+        "relative_squared_error": 0.9416208785722743,
+        "max_tilt_rad": 0.07091911882162094,
+        "max_displacement_m": 0.056751422584056854,
+        "clipped_entries": 0
+      },
+      "response_1": {
+        "relative_squared_error": 0.9668607560879333,
+        "max_tilt_rad": 0.07148214429616928,
+        "max_displacement_m": 0.05553891137242317,
+        "clipped_entries": 0
+      }
+    },
+    "delay_speed": {
+      "response_0.25": {
+        "relative_squared_error": 0.9295375544804236,
+        "max_tilt_rad": 0.07086694240570068,
+        "max_displacement_m": 0.05772395431995392,
+        "clipped_entries": 0
+      },
+      "response_0.5": {
+        "relative_squared_error": 0.9369014861647258,
+        "max_tilt_rad": 0.0711936429142952,
+        "max_displacement_m": 0.05704951658844948,
+        "clipped_entries": 0
+      },
+      "response_1": {
+        "relative_squared_error": 1.0151916761711712,
+        "max_tilt_rad": 0.07145126163959503,
+        "max_displacement_m": 0.05550185963511467,
+        "clipped_entries": 0
+      }
+    }
+  },
+  "max_relative_squared_error": 0.1,
+  "test_used": false
+}

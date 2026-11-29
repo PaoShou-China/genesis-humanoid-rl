@@ -23,6 +23,10 @@ COMMANDS = {
         "fidelity_audit",
         "recovery_study",
         "recovery_report",
+        "response_study",
+        "response_refine",
+        "response_report",
+        "response_integrity",
     )
 }
 COMMANDS.update(

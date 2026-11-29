@@ -91,6 +91,8 @@ $$
 
 Residual actors start with zero deterministic output and small exploration. The base controller stays fixed, and evaluation can disable the learned correction under the same physical conditions. [Residual RL guide →](docs/RESIDUAL_RL.md)
 
+**Response-aware consolidation — research prototype.** A local response-space decomposition asks which learned corrections can be reproduced by a simple feedback family. Nonlinear calibration guards pruning, and canonical execution preserves the complete policy while its neural branch is retained. Current tests do not establish a recovery-performance gain. [Method and derivations](docs/RESPONSE_ORTHOGONAL.md) · [Short experimental report](reports/response_orthogonal/README.md)
+
 | Method | Configuration / entry point |
 | :--- | :--- |
 | Nominal PPO | `configs/tasks/h2_velocity.yaml` |
