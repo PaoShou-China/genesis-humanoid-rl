@@ -1,0 +1,31 @@
+{
+  "tests": "140",
+  "failures": "0",
+  "errors": "0",
+  "skipped": "0",
+  "time": "22.873",
+  "lint": "passed",
+  "format": "passed",
+  "actor_unchanged_during_warmup": true,
+  "auxiliary_data_in_ppo_storage": false,
+  "target_audit": {
+    "initial": {
+      "max_abs_return_reconstruction_error": 9.213697422794098e-07,
+      "true_terminations": 2,
+      "time_truncations": 2,
+      "actor_unchanged": true,
+      "ppo_storage_steps": 0,
+      "ppo_optimizer_state_entries": 0,
+      "dataset_sha256": "adcefcccb0cb257b7bdffc8ce1aa396ef53dcaf1e19df611909864cad39d7b17"
+    },
+    "base": {
+      "max_abs_return_reconstruction_error": 8.346724557073415e-07,
+      "true_terminations": 2,
+      "time_truncations": 2,
+      "actor_unchanged": true,
+      "ppo_storage_steps": 0,
+      "ppo_optimizer_state_entries": 0,
+      "dataset_sha256": "08e4569d159206e3b97fd83da268fed3567640da6add34b6d9bbf8822af1c3ea"
+    }
+  }
+}

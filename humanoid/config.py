@@ -240,13 +240,51 @@ def validate_task(cfg: dict[str, Any], task: str | None = None) -> dict[str, Any
         if key == "torso_mass_shift_kg" and lo < -2:
             raise ValueError("Torso mass shifts below -2 kg are outside the verified range")
     controller = cfg.get("controller", {})
-    if set(controller) - {"type", "kp", "kd", "ankle_bias_rad", "knee_bias_rad", "residual_scale"}:
+    if set(controller) - {
+        "type",
+        "kp",
+        "kd",
+        "ankle_bias_rad",
+        "knee_bias_rad",
+        "residual_scale",
+        "coefficients_rad",
+        "max_position_rad",
+    }:
         raise ValueError("Unsupported controller field")
-    if controller.get("type", "none") not in ("none", "nominal_pose", "ankle_feedback"):
+    if controller.get("type", "none") not in (
+        "none",
+        "nominal_pose",
+        "ankle_feedback",
+        "linear_feedback",
+    ):
         raise ValueError("Unknown base controller")
+    if controller.get("type") == "linear_feedback":
+        if set(controller) != {"type", "coefficients_rad", "max_position_rad"}:
+            raise ValueError("Linear feedback requires coefficients_rad and max_position_rad")
+        audited = {j["name"] for j in read_yaml(ROOT / "configs/robots/g1_29dof.yaml")["joints"]}
+        coefficients = controller["coefficients_rad"]
+        if not isinstance(coefficients, dict) or not coefficients or set(coefficients) - audited:
+            raise ValueError("Feedback coefficients must name audited G1 joints")
+        for values in coefficients.values():
+            if (
+                not isinstance(values, list)
+                or len(values) != 5
+                or any(
+                    isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+                    for v in values
+                )
+            ):
+                raise ValueError("Each joint needs five finite feedback coefficients")
+        cap = controller["max_position_rad"]
+        if not math.isfinite(cap) or not 0 < cap <= cfg["action_scale"] * cfg["action_clip"]:
+            raise ValueError("Feedback cap must fit the target action range")
+    elif set(controller) & {"coefficients_rad", "max_position_rad"}:
+        raise ValueError("Feedback coefficient fields require linear_feedback")
     if not 0 <= controller.get("residual_scale", 1.0) <= 1:
         raise ValueError("residual_scale must be between zero and one")
-    if any(not math.isfinite(v) for k, v in controller.items() if k != "type"):
+    if any(
+        not math.isfinite(v) for k, v in controller.items() if k not in ("type", "coefficients_rad")
+    ):
         raise ValueError("Controller parameters must be finite")
     if any(controller.get(k, 0) < 0 for k in ("kp", "kd")):
         raise ValueError("Feedback gains must be nonnegative")
@@ -259,7 +297,7 @@ def validate_task(cfg: dict[str, Any], task: str | None = None) -> dict[str, Any
         budget = residual.get("max_position_rad", 0)
         if not math.isfinite(budget) or not 0 < budget <= cfg["action_scale"] * cfg["action_clip"]:
             raise ValueError("Residual position budget must be positive and within action range")
-        if controller.get("type") not in ("nominal_pose", "ankle_feedback"):
+        if controller.get("type") not in ("nominal_pose", "ankle_feedback", "linear_feedback"):
             raise ValueError("Residual RL requires an explicit base controller")
         if controller.get("residual_scale", 1.0) != 1.0:
             raise ValueError("Use max_position_rad instead of legacy residual_scale")
@@ -296,12 +334,17 @@ def validate_task(cfg: dict[str, Any], task: str | None = None) -> dict[str, Any
             raise ValueError("Non-finite push specification")
     distribution = cfg.get("push_distribution")
     if distribution is not None:
-        if task != "H3" or set(distribution) != {
+        required = {
             "start_range_s",
             "duration_s",
             "force_range_n",
             "curriculum_steps",
-        }:
+        }
+        if (
+            task != "H3"
+            or not required.issubset(distribution)
+            or set(distribution) - required - {"scenarios"}
+        ):
             raise ValueError(
                 "H3 push distribution requires timing, force range and curriculum steps"
             )
@@ -328,4 +371,28 @@ def validate_task(cfg: dict[str, Any], task: str | None = None) -> dict[str, Any
             or distribution["curriculum_steps"] < 0
         ):
             raise ValueError("Curriculum steps must be a nonnegative integer")
+        if "scenarios" in distribution:
+            scenarios = distribution["scenarios"]
+            if not isinstance(scenarios, list) or not scenarios:
+                raise ValueError("Scenarios must be a nonempty list")
+            for scenario in scenarios:
+                if set(scenario) != {"force_n", "probability"}:
+                    raise ValueError("A scenario requires force_n and probability")
+                force, probability = scenario["force_n"], scenario["probability"]
+                if (
+                    len(force) != 3
+                    or not all(math.isfinite(v) for v in force)
+                    or force[2] != 0
+                    or not math.isfinite(probability)
+                    or probability <= 0
+                ):
+                    raise ValueError("Invalid horizontal scenario force or probability")
+                magnitude = math.hypot(*force[:2])
+                lo, hi = distribution["force_range_n"]
+                if magnitude > hi + 1e-6 or (magnitude > 0 and magnitude < lo - 1e-6):
+                    raise ValueError("Scenario force outside declared distribution range")
+            if not math.isclose(sum(s["probability"] for s in scenarios), 1.0, abs_tol=1e-6):
+                raise ValueError("Scenario probabilities must sum to one")
+            if distribution["curriculum_steps"]:
+                raise ValueError("Discrete evidence scenarios require curriculum_steps=0")
     return cfg

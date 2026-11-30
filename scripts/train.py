@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -32,7 +33,26 @@ def main() -> None:
     parser.add_argument("--iterations", type=int)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--critic-warmup", choices=["none", "base", "initial"], default="none")
+    parser.add_argument(
+        "--warmup-steps", type=int, default=0, help="Vector steps, separate from PPO rollouts"
+    )
+    parser.add_argument("--warmup-updates", type=int, default=0)
+    parser.add_argument("--warmup-batch-size", type=int, default=32)
+    parser.add_argument("--warmup-seed", type=int, default=100000)
+    parser.add_argument("--training-reset-seed", type=int)
     args = parser.parse_args()
+    warmup = args.critic_warmup != "none"
+    if warmup and (
+        args.resume
+        or min(args.warmup_steps, args.warmup_updates, args.warmup_batch_size) < 1
+        or args.num_envs < 2
+    ):
+        parser.error(
+            "Critic warmup requires a fresh run, positive budgets, and at least two environments"
+        )
+    if not warmup and (args.warmup_steps or args.warmup_updates):
+        parser.error("Warmup budgets require --critic-warmup base or initial")
     import torch
 
     torch.set_num_threads(4)
@@ -93,12 +113,57 @@ def main() -> None:
             write_json(out / "initialization.json", runner.initialization_report)
         if args.resume:
             runner.load(str(args.resume), map_location=str(env.device))
+        from algorithms.value_anchor import pretrain_value, model_digest
+
+        initial_hashes = {
+            "actor": model_digest(runner.alg.actor),
+            "critic": model_digest(runner.alg.critic),
+        }
+        warm_seconds = 0.0
+        if warmup:
+            start = time.perf_counter()
+            pretrain_value(
+                runner,
+                mode=args.critic_warmup,
+                steps=args.warmup_steps,
+                updates=args.warmup_updates,
+                batch_size=args.warmup_batch_size,
+                seed=args.warmup_seed,
+                output=out,
+            )
+            warm_seconds = time.perf_counter() - start
+        if args.training_reset_seed is not None or warmup:
+            # Discard collection state; normal PPO starts with fresh behavior data.
+            env.reset(
+                seed=args.training_reset_seed if args.training_reset_seed is not None else args.seed
+            )
+        start = time.perf_counter()
         runner.learn(
             num_learning_iterations=cfg["max_iterations"],
             init_at_random_ep_len=not (bool(spec.get("objective")) or spec["task"] == "H3"),
         )
+        joint_seconds = time.perf_counter() - start
         # Always save an explicit final checkpoint, including optimizer state.
         runner.save(str(out / "model_final.pt"))
+        write_json(
+            out / "training_accounting.json",
+            {
+                "initial_model_hashes": initial_hashes,
+                "warmup_mode": args.critic_warmup,
+                "warmup_transitions": args.warmup_steps * args.num_envs,
+                "joint_transitions": cfg["max_iterations"]
+                * cfg["num_steps_per_env"]
+                * args.num_envs,
+                "warmup_optimizer_steps": args.warmup_updates,
+                "joint_optimizer_steps": cfg["max_iterations"]
+                * cfg["algorithm"]["num_learning_epochs"]
+                * cfg["algorithm"]["num_mini_batches"],
+                "warmup_seconds": warm_seconds,
+                "joint_seconds": joint_seconds,
+                "fresh_ppo_data_after_warmup": True,
+                "warmup_data_used_in_actor_loss": False,
+            },
+        )
         write_json(
             out / "status.json",
             {

@@ -1,0 +1,9 @@
+{
+  "policies": {
+    "baseline_seed0": "3c793bc0d46e1707b0de1f458fab116e602022790cc0bf038e987c8655604106",
+    "initial_seed0": "5fc81f0535a5e34916efebc14892142ee2f1732cc34e83fbaad516c44e640d84",
+    "base_seed0": "8f28a9681fa4f4748dd9f99008e5ab7f581e4ee03ddb7513ba8804dd716c5ebc"
+  },
+  "evaluation_bank_hash": "29751ed7f2280765bbbdb20dc4a310fca36ad4f930a98cedda55daee24e1fd92",
+  "no_selection_on_evaluation": true
+}

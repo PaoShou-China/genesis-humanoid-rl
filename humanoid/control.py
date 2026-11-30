@@ -22,6 +22,18 @@ def ankle_feedback(gravity, angular_velocity, joint_names, spec, action_scale):
     return correction / action_scale
 
 
+def linear_feedback(gravity, angular_velocity, joint_names, spec, action_scale):
+    """Frozen sparse feedback with a fixed joint-target cap, without a gate."""
+    features = torch.cat(
+        [torch.ones_like(gravity[:, :1]), gravity[:, :2], angular_velocity[:, :2]], -1
+    )
+    matrix = gravity.new_zeros(5, len(joint_names))
+    for name, coefficients in spec["coefficients_rad"].items():
+        matrix[:, joint_names.index(name)] = gravity.new_tensor(coefficients)
+    cap = spec["max_position_rad"]
+    return ((features @ matrix) / cap).clamp(-1, 1) * (cap / action_scale)
+
+
 @dataclass
 class Projection:
     action: torch.Tensor
@@ -103,7 +115,15 @@ def process_action(
         )
         if residual is None:
             action = baseline + ctrl.get("residual_scale", 1.0) * action
+    elif ctrl.get("type") == "linear_feedback":
+        baseline = linear_feedback(
+            gravity, angular_velocity, joint_names, ctrl, spec["action_scale"]
+        )
+        if residual is None:
+            action = baseline + action
     if residual is not None:
+        if "authority" in residual:
+            raise ValueError("Residual authority gates were removed; use a fixed position budget")
         correction = action.clamp(-1, 1) * residual["max_position_rad"] / spec["action_scale"]
         if "joint_names" in residual:
             mask = action.new_tensor([name in residual["joint_names"] for name in joint_names])

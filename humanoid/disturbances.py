@@ -18,6 +18,13 @@ def sample_push_plan(env, env_ids):
     low, high = [round(v / env.step_dt) for v in spec["start_range_s"]]
     env.push_plan["start_step"][env_ids] = torch.randint(low, high + 1, (n,), device=env.device)
     env.push_plan["duration_steps"][env_ids] = round(spec["duration_s"] / env.step_dt)
+    if "scenarios" in spec:
+        scenarios = spec["scenarios"]
+        weights = torch.tensor([s["probability"] for s in scenarios], device=env.device)
+        indices = torch.multinomial(weights, n, replacement=True)
+        forces = torch.tensor([s["force_n"] for s in scenarios], device=env.device)
+        env.push_plan["force_n"][env_ids] = forces[indices]
+        return
     ramp = spec.get("curriculum_steps", 0)
     factor = min(1.0, 0.25 + 0.75 * env.common_step_counter / ramp) if ramp else 1.0
     magnitude = torch.empty(n, device=env.device).uniform_(*spec["force_range_n"]) * factor

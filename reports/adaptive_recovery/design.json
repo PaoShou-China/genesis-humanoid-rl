@@ -1,0 +1,15 @@
+{
+  "seed": 18000,
+  "search_candidates": 3,
+  "train_iterations": 8,
+  "horizon_s": 2.0,
+  "gate": {
+    "quiet_tilt_rad": 0.04,
+    "recovery_tilt_rad": 0.18,
+    "quiet_rate_rad_s": 0.1,
+    "recovery_rate_rad_s": 0.8
+  },
+  "heldout_bank_hash": "349a3b14af9a3a81a0a06fbce89d89e50ebcc43dafa03ba299842ae9c9356855",
+  "search_is_bounded_library": true,
+  "hardware_validated": false
+}

@@ -112,3 +112,91 @@ def test_zero_initialized_actor_and_partial_reset(env):
     finally:
         env.benchmark_spec.clear()
         env.benchmark_spec.update(original)
+
+
+@pytest.mark.parametrize("tilt", [0.0, 0.001, 0.25])
+def test_fixed_budget_residual_is_not_suppressed_by_state(tilt):
+    import math
+
+    controller, state = setup_controller()
+    state["gravity"] = torch.tensor([[math.sin(tilt), 0.0, -math.cos(tilt)]])
+    state["angular_velocity"][:, 1] = 0.01
+    result = controller.process(torch.ones(1, 29), state)
+    torch.testing.assert_close(
+        result.residual_action * controller.spec["action_scale"],
+        torch.full((1, 29), 0.05),
+        rtol=0,
+        atol=0,
+    )
+
+
+def test_retained_recovery_presets_share_physics_and_selected_reward():
+    pd = task_config("H3", ROOT / "configs/tasks/h3_recovery_pd.yaml")
+    residual = task_config("H3", ROOT / "configs/tasks/h3_recovery_residual.yaml")
+    assert not pd["residual"]["enabled"] and residual["residual"]["enabled"]
+    normalized = deepcopy(pd)
+    normalized["residual"]["enabled"] = True
+    assert normalized == residual
+    assert pd["reward_profile"] == "minimal"
+    assert pd["rewards"] == {"effort_cost": 0.0, "slew_cost": 0.0}
+    assert residual["residual"]["max_position_rad"] == 0.05
+
+
+def test_frozen_feedback_integration_preserves_physical_targets_exactly():
+    import json
+
+    legacy, state = setup_controller()
+    legacy.spec["controller"] = {"type": "nominal_pose"}
+    frozen = json.loads(
+        (ROOT / "reports/adaptive_recovery/nonzero_feedback_freeze.json").read_text()
+    )
+    law = torch.tensor(frozen["law"])
+    spec = task_config("H3", ROOT / "configs/tasks/h3_recovery_feedback.yaml")
+    integrated = PortableController(control_contract(spec))
+    generator = torch.Generator().manual_seed(19001)
+    state = {key: value.expand(1000, -1).clone() for key, value in state.items()}
+    state["gravity"] = torch.randn(1000, 3, generator=generator)
+    state["gravity"] /= state["gravity"].norm(dim=-1, keepdim=True)
+    state["angular_velocity"] = torch.randn(1000, 3, generator=generator)
+    features = torch.cat(
+        [torch.ones(1000, 1), state["gravity"][:, :2], state["angular_velocity"][:, :2]], -1
+    )
+    original = legacy.process((features @ law / 0.05).clamp(-1, 1), state)
+    current = integrated.process(torch.zeros(1000, 29), state)
+    torch.testing.assert_close(
+        original.action * legacy.spec["action_scale"],
+        current.action * spec["action_scale"],
+        rtol=0,
+        atol=0,
+    )
+    for key in ("kp", "kd", "effort_limit_nm", "position_limits_rad"):
+        torch.testing.assert_close(legacy.values[key], integrated.values[key], rtol=0, atol=0)
+
+
+def test_feedback_plus_learned_residual_keeps_the_same_total_position_cap():
+    spec = task_config("H3", ROOT / "configs/tasks/h3_recovery_feedback_residual.yaml")
+    controller = PortableController(control_contract(spec))
+    _, state = setup_controller()
+    state["gravity"] = torch.tensor([[0.2, 0.1, -0.9746794]])
+    state["angular_velocity"] = torch.tensor([[0.3, -0.4, 0.0]])
+    for sign in (-1, 1):
+        result = controller.process(torch.full((1, 29), float(sign)), state)
+        assert (result.action * spec["action_scale"]).abs().max() <= 0.05
+        assert (result.effective_residual_action * spec["action_scale"]).abs().max() <= 0.05 + 1e-7
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        {"not_a_joint": [0.0, 0.0, 0.0, 0.0, 0.0]},
+        {"left_ankle_pitch_joint": [0.0, 0.0]},
+        {"left_ankle_pitch_joint": [0.0, float("nan"), 0.0, 0.0, 0.0]},
+    ],
+)
+def test_feedback_configuration_rejects_invalid_coefficients(invalid):
+    spec = task_config("H3", ROOT / "configs/tasks/h3_recovery_feedback.yaml")
+    spec["controller"]["coefficients_rad"] = invalid
+    from humanoid.config import validate_task
+
+    with pytest.raises(ValueError):
+        validate_task(spec)

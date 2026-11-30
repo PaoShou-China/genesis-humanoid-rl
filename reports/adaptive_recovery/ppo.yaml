@@ -1,0 +1,16 @@
+actor_hidden_dims:
+- 64
+- 64
+clip_actions: 1.0
+critic_hidden_dims:
+- 64
+- 64
+entropy_coef: 0.001
+init_std: 0.05
+learning_rate: 0.001
+max_iterations: 8
+num_learning_epochs: 1
+num_mini_batches: 1
+num_steps_per_env: 8
+save_interval: 1
+zero_actor_output: true

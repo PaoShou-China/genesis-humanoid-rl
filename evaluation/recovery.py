@@ -134,6 +134,7 @@ def evaluate_bank(
     constant_rad=None,
     linear_rad=None,
     gain_schedule=None,
+    record_history=False,
 ):
     """First full episodes, same exact q/dq/root/pulse in every method/model."""
     from humanoid.environments import make_env_cfg
@@ -161,6 +162,26 @@ def evaluate_bank(
             raise ValueError("Frozen bank and controller periods differ")
         env.reset(seed=bank["seed"])
         robot = env.scene["robot"]
+        history_joint_names = [
+            f"left_{name}_joint" for name in ("ankle_pitch", "ankle_roll", "hip_pitch", "hip_roll")
+        ]
+        history_ids = [robot.joint_names.index(name) for name in history_joint_names]
+
+        def history_state():
+            data = robot.data
+            return torch.cat(
+                [
+                    data.projected_gravity_b[:, :2],
+                    data.root_ang_vel_b[:, :2],
+                    data.joint_pos[:, history_ids],
+                    data.joint_vel[:, history_ids],
+                ],
+                -1,
+            ).clone()
+
+        histories = [
+            dict(case_id=c["id"], states=[], actions=[], context=[]) for c in bank["cases"]
+        ]
         q = torch.tensor([c["q"] for c in bank["cases"]], dtype=torch.float32)
         dq = torch.tensor([c["dq"] for c in bank["cases"]], dtype=torch.float32)
         root = torch.tensor([c["root_state"] for c in bank["cases"]], dtype=torch.float32)
@@ -191,6 +212,7 @@ def evaluate_bank(
         base_kp, base_kd = env.action_pipeline.kp.clone(), env.action_pipeline.kd.clone()
         for step in range(env.max_episode_length):
             data = robot.data
+            previous_state = history_state() if record_history else None
             x = features(data)
             if constant_rad is not None:
                 action = (
@@ -209,6 +231,18 @@ def evaluate_bank(
                 entity.set_dofs_kp(base_kp * ratio, ids)
                 entity.set_dofs_kv(base_kd * ratio.sqrt(), ids)
             _, _, term, trunc, _ = env.step(action.clamp(-1, 1))
+            if record_history:
+                # Upstream auto-resets terminal slots. Never fit a transition
+                # from a pre-terminal state to a reset state.
+                next_state = history_state()
+                applied = env.last_projection.action[:, history_ids] * spec["action_scale"]
+                for slot in (active & ~term & ~trunc).nonzero().flatten().tolist():
+                    record = histories[slot]
+                    if not record["states"]:
+                        record["states"].append(previous_state[slot].tolist())
+                    record["states"].append(next_state[slot].tolist())
+                    record["actions"].append(applied[slot].tolist())
+                    record["context"].append(env.last_push_force[slot, :2].tolist())
             metrics = measure(env, torch.zeros(n, 3))
             if any(not torch.isfinite(v).all() for v in metrics.values()):
                 raise FloatingPointError("Non-finite H3 metric")
@@ -283,10 +317,24 @@ def evaluate_bank(
             "linear_coefficients_rad": torch.linalg.solve(xxt + 1e-5 * torch.eye(5), xyt).tolist(),
         }
         summary = summarize(rows)
+        summary["simulated_control_transitions"] = (step + 1) * n
+        summary["active_first_episode_transitions"] = int(steps.sum())
         write_json(output / "episodes.json", rows)
         write_json(output / "summary.json", summary)
         write_json(output / "residual_diagnostics.json", diagnostics)
         write_json(output / "trace.json", sample_trace)
+        if record_history:
+            write_json(
+                output / "history.json",
+                {
+                    "episodes": histories,
+                    "joint_names": history_joint_names,
+                    "state": "gravity_xy, angular_velocity_xy, joint_position_4, joint_velocity_4",
+                    "action": "applied_target_offset_rad_4 (not measured motor torque)",
+                    "context": "simulator-known external force_xy_N; not an actor input",
+                    "terminal_transitions_excluded": True,
+                },
+            )
         write_json(
             output / "manifest.json",
             {
@@ -299,6 +347,7 @@ def evaluate_bank(
                 "constant_rad": constant_rad,
                 "linear_rad": linear_rad,
                 "gain_schedule": gain_schedule,
+                "record_history": record_history,
                 "first_episodes_only": True,
             },
         )

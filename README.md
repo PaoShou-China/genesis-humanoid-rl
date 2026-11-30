@@ -18,6 +18,8 @@ Train policies, compose them with control priors, and evaluate them under replay
 | :--- | :--- | :--- | :--- |
 | 14 environments on a floating-base, 29-DoF G1 | PPO, bounded residual RL, PD references and target shielding | Implicit / explicit PD, actuator delay, BAM-inspired drive and friction models | Frozen initial states and force pulses, full-episode metrics and independent MuJoCo replay |
 
+**Research status:** [Contributions, measured utility, and remaining evidence gaps](docs/RESEARCH_STATUS.md). Fixed feedback has a small cross-engine recovery benefit; response-space consolidation remains a research prototype; PPO value initialization has no demonstrated recovery gain.
+
 ## Framework
 
 - **Define the experiment.** Task configurations specify commands, objectives, resets, rewards and physical conditions independently of the learning method.
@@ -93,12 +95,18 @@ Residual actors start with zero deterministic output and small exploration. The 
 
 **Response-aware consolidation — research prototype.** A local response-space decomposition asks which learned corrections can be reproduced by a simple feedback family. Nonlinear calibration guards pruning, and canonical execution preserves the complete policy while its neural branch is retained. Current tests do not establish a recovery-performance gain. [Method and derivations](docs/RESPONSE_ORTHOGONAL.md) · [Short experimental report](reports/response_orthogonal/README.md)
 
+**Recovery diagnostics.** Replay-confirmed recovery witnesses, history-prediction checks and cost-aware trial comparisons support offline diagnosis. Unsupported failures remain unknown. These tools do not automatically change the controller, model or training distribution. The tested smooth gate was removed after degrading recovery in both engines. [Retained mechanisms and evidence](docs/ADAPTIVE_RECOVERY.md)
+
 | Method | Configuration / entry point |
 | :--- | :--- |
 | Nominal PPO | `configs/tasks/h2_velocity.yaml` |
 | PPO with domain randomization | `configs/tasks/h2_domain_randomized.yaml` |
 | Bounded residual RL | `configs/tasks/h1_residual_rl.yaml`, `h3_residual_rl.yaml` |
 | Calibrated standing / recovery PD | `configs/tasks/h1_stiff_pd.yaml`, `h3_stiff_pd.yaml` |
+| Recovery PD with the selected minimal reward | `configs/tasks/h3_recovery_pd.yaml` |
+| Fixed-budget residual training with the same objective | `configs/tasks/h3_recovery_residual.yaml` |
+| Optional frozen ankle / hip feedback | `configs/tasks/h3_recovery_feedback.yaml` |
+| Residual RL around the frozen feedback | `configs/tasks/h3_recovery_feedback_residual.yaml` |
 | Soft joint-limit penalties | `configs/tasks/h2_soft_safety.yaml` |
 | PD target projection | `configs/tasks/h2_shield.yaml` |
 
@@ -142,6 +150,29 @@ Frozen test: **16 pushed cases and 8 quiet cases per policy**. Success rates bel
 Under this short CPU training budget, residual RL did not improve recovery success over the strong PD reference. Validation selected the simplest **task target + failure event** reward; adding costs did not improve success. The original PD remains the default. These are development measurements, not convergence or hardware-validation claims. [Full results and per-case evidence →](reports/recovery_v7/README.md)
 
 ### Scale and inspect
+
+**Check retained recovery controllers**
+
+```bash
+ghrl retained_recovery --output outputs/retained_recovery
+
+ghrl train --task H3 --task-config configs/tasks/h3_recovery_residual.yaml \
+  --method residual --num-envs 8 --device cpu --iterations 300 \
+  --output outputs/recovery_training
+```
+
+The check replays the original PD and a previously frozen feedback candidate on the existing four-second case bank in Genesis and MuJoCo. It performs no training or retuning. PD remains the default; fixed-budget residual PPO remains an optional training method. The reward uses task target and failure only. Additional adaptation tools are opt-in experiments. [Current workflow](docs/ADAPTIVE_RECOVERY.md) · [Archived rejected-gate evidence](reports/adaptive_recovery/README.md)
+
+The frozen nonzero feedback recovered one additional pushed case in each engine on the 16-push / 8-quiet regression bank: Genesis **56.25% → 62.50%**, MuJoCo **50.00% → 56.25%**, with quiet success unchanged at 100%. It is available as an optional base controller and residual-training prior. These are fixed-feedback results, not a learned-policy gain. The combined feedback-plus-residual target remains within **0.05 rad** of the home pose. [Four-second evidence](reports/retained_recovery/README.md)
+
+**PPO value initialization — optional experiment**
+
+```bash
+ghrl value_anchor_study --output outputs/value_anchor_pilot \
+  --total-iterations 50 --warmup-iterations 25 --num-envs 4 --seeds 0
+```
+
+The study compares ordinary residual PPO with critic-only initialization using either the frozen initial stochastic policy or the base controller. All arms match training-transition and optimizer-step counts. Actor parameters stay unchanged during initialization; auxiliary trajectories never enter PPO's policy loss, and joint PPO starts from fresh data. Auxiliary timeout targets use actual pre-reset observations and a frozen initial critic for bootstrap. The short CPU check does not establish learning gains. [Method and constraints](docs/PPO_VALUE_ANCHOR.md) · [Execution report](reports/value_anchor/README.md)
 
 ```bash
 ghrl sweep --task H2 --task-config configs/tasks/h2_domain_randomized.yaml \

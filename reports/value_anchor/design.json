@@ -1,0 +1,27 @@
+{
+  "budget": {
+    "baseline_joint_iterations": 50,
+    "warm_joint_iterations": 25,
+    "warm_vector_steps": 200,
+    "warm_optimizer_steps": 25,
+    "warm_batch_size": 32,
+    "total_training_transitions": 1600,
+    "total_optimizer_steps": 50,
+    "actor_update_counts_matched": false,
+    "flops_matched": false
+  },
+  "seeds": [
+    0
+  ],
+  "curriculum_disabled_for_all_arms": true,
+  "evaluation_bank_hash": "29751ed7f2280765bbbdb20dc4a310fca36ad4f930a98cedda55daee24e1fd92",
+  "warmup_target_bootstrap": "frozen initial critic at continuing-task cutoffs",
+  "finite_mc_targets_claimed": false,
+  "training_device": "cpu",
+  "three_arms": [
+    "baseline",
+    "initial",
+    "base"
+  ],
+  "convergence_claimed": false
+}

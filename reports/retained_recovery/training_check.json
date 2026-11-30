@@ -1,0 +1,15 @@
+{
+  "training_completed": true,
+  "iterations": 2,
+  "num_envs": 4,
+  "transitions": 64,
+  "initialization": {
+    "zero_actor_output": true,
+    "head_weight_max_abs": 0.0,
+    "head_bias_max_abs": 0.0,
+    "note": "Zero deterministic mean; stochastic exploration is still enabled during PPO"
+  },
+  "checkpoint_sha256": "de860bd705f7e4fb833c55874c6d7165ba956452c85bc32d428654a96b6a07e6",
+  "convergence_claimed": false,
+  "not_used_for_controller_comparison": true
+}

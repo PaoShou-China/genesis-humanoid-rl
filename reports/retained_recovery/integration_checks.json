@@ -1,0 +1,44 @@
+{
+  "genesis": {
+    "exact_case_metrics_match": true,
+    "cases": 24,
+    "summary": {
+      "n": 24,
+      "success_rate": 0.625,
+      "quiet_success_rate": 1.0,
+      "by_force": {
+        "0.0": {
+          "n": 8,
+          "success_rate": 1.0
+        },
+        "60.0": {
+          "n": 8,
+          "success_rate": 1.0
+        },
+        "90.0": {
+          "n": 8,
+          "success_rate": 0.25
+        }
+      },
+      "all_direction_force_limit_n": 60.0,
+      "mean_recovery_s_successes": 0.049999988079071044,
+      "mean_energy_j": 13.132032454013824,
+      "mean_energy_j_successes": 12.97867359055413,
+      "pre_exposure_failures": 0,
+      "simulated_control_transitions": 4800,
+      "active_first_episode_transitions": 4355
+    }
+  },
+  "mujoco": {
+    "exact_case_metrics_match": true,
+    "cases": 24,
+    "summary": {
+      "episodes": 24,
+      "success_rate": 0.5625,
+      "mean_duration_s": 3.594999999999826,
+      "hardware_validated": false,
+      "quiet_success_rate": 1.0,
+      "bank_sha256": "3e5004aead8a118e08467f30c8fa7e09fffaab4306ee745efccf5317518857c6"
+    }
+  }
+}

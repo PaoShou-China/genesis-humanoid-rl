@@ -27,6 +27,10 @@ COMMANDS = {
         "response_refine",
         "response_report",
         "response_integrity",
+        "adaptive_recovery",
+        "adaptive_report",
+        "retained_recovery",
+        "value_anchor_study",
     )
 }
 COMMANDS.update(

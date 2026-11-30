@@ -1,0 +1,264 @@
+{
+  "best_nonzero_index": 2,
+  "costs": {
+    "nonzero_fixed_development": {
+      "wall_seconds": 25.24974161099999,
+      "simulated_control_transitions": 1200
+    },
+    "nonzero_gated_development": {
+      "wall_seconds": 11.23270298999887,
+      "simulated_control_transitions": 1200
+    },
+    "nonzero_expanded_development": {
+      "wall_seconds": 11.46056753799894,
+      "simulated_control_transitions": 1200
+    },
+    "nonzero_expanded_replay": {
+      "wall_seconds": 14.294162026999402,
+      "simulated_control_transitions": 1200
+    },
+    "heldout_nonzero_fixed": {
+      "wall_seconds": 11.285714141000426,
+      "simulated_control_transitions": 1200
+    },
+    "heldout_nonzero_gate": {
+      "wall_seconds": 10.770795341000849,
+      "simulated_control_transitions": 1200
+    }
+  },
+  "diagnoses": [
+    {
+      "case_id": 0,
+      "prediction": {
+        "case_id": 0,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.0,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "policy_success"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 1,
+      "prediction": {
+        "case_id": 1,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.0,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "policy_success"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 2,
+      "prediction": {
+        "case_id": 2,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.0,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "policy_success"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 3,
+      "prediction": {
+        "case_id": 3,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.0,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "policy_success"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 4,
+      "prediction": {
+        "case_id": 4,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.0,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "policy_success"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 5,
+      "prediction": {
+        "case_id": 5,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.01020408163265306,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "policy_success"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 6,
+      "prediction": {
+        "case_id": 6,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.0,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "policy_success"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 7,
+      "prediction": {
+        "case_id": 7,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.0,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "policy_success"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 8,
+      "prediction": {
+        "case_id": 8,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.0,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "unknown"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 9,
+      "prediction": {
+        "case_id": 9,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.0,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "policy_success"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 10,
+      "prediction": {
+        "case_id": 10,
+        "samples": 96,
+        "supported_samples": 96,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.010416666666666666,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "unknown"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    },
+    {
+      "case_id": 11,
+      "prediction": {
+        "case_id": 11,
+        "samples": 98,
+        "supported_samples": 98,
+        "action_excitation": 0.004277398977583324,
+        "threshold": 3.8194714900782505,
+        "status": "compatible",
+        "exceedance_rate": 0.0,
+        "reason": "empirical_prediction_check"
+      },
+      "signals": [
+        "policy_success"
+      ],
+      "physical_impossibility_claimed": false,
+      "dynamics_change_identified": false
+    }
+  ],
+  "intervention_decision": {
+    "selected": "abstain",
+    "candidates": [
+      {
+        "name": "smooth_authority",
+        "paired_gain": 0.0,
+        "extra_cost": 0.9360585824999058,
+        "lower_net_gain": -0.7159642316258105
+      }
+    ],
+    "radius": 0.7066036458008114,
+    "bounds_applicable": false,
+    "assumptions": "Frozen candidates and independent paired development cases"
+  },
+  "source_summary_sha256": "b0c738d2562b74883d328acc3c34be470b347df9be7f87a1fcddbb4ecb890df6",
+  "original_gate_comparison_was_zero": true,
+  "extra_cost_unit": "additional trial wall seconds per case, including initialization"
+}
